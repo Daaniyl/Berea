@@ -80,7 +80,9 @@ Es nutzt [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (Spracherke
 Whisper-Modelle von OpenAI), [Silero VAD](https://github.com/snakers4/silero-vad),
 [Qt for Python](https://www.qt.io/qt-for-python) und die Fernsteuerung von [OpenLP](https://openlp.org).
 
-**Lizenz:** wird noch festgelegt (Vorschlag: GPL-3.0, wie OpenLP).
+**Lizenz:** [GNU GPL Version 3](LICENSE) oder neuer, wie OpenLP. Das Programm darf frei genutzt,
+weitergegeben und verändert werden. Veränderte Fassungen müssen unter derselben Lizenz frei bleiben.
+Es gibt keine Gewährleistung.
 
 ---
 
@@ -106,4 +108,6 @@ hands them to OpenLP, either as suggestions for the operator to confirm or direc
 [Detection](docs/en/RECOGNITION.md)
 
 **Credits:** this program was written with **Claude** (Anthropic). It builds on faster-whisper,
-Silero VAD, Qt for Python and OpenLP's remote API. **License:** to be decided (proposal: GPL-3.0, like OpenLP).
+Silero VAD, Qt for Python and OpenLP's remote API. **License:** [GNU GPL version 3](LICENSE) or later, like OpenLP.
+You may use, share and change it freely; changed versions must stay free under the same license.
+There is no warranty.

@@ -64,11 +64,11 @@ T: dict[str, tuple[str, str]] = {
         "<b>Bibelstellen für OpenLP</b> {version}<br><br>"
         "Hört die Predigt mit, erkennt Bibelstellen und zeigt sie in OpenLP.<br>"
         "Alles läuft offline auf diesem Rechner; es wird keine Aufnahme gespeichert.<br><br>"
-        "Frei für alle Gemeinden.",
+        "Frei für alle Gemeinden. Lizenz: GNU GPL Version 3 oder neuer, ohne Gewährleistung.",
         "<b>Bible references for OpenLP</b> {version}<br><br>"
         "Listens to the sermon, detects Bible references and shows them in OpenLP.<br>"
         "Everything runs offline on this computer; nothing is recorded.<br><br>"
-        "Free for every church."),
+        "Free for every church. License: GNU GPL version 3 or later, no warranty."),
     "service_warning": (
         "Achtung: Beim Aufnehmen in den Ablauf stürzt OpenLP bis mindestens Version 3.1 ab "
         "(Fehler in OpenLP). Nur zum Testen, nicht im Gottesdienst verwenden!",

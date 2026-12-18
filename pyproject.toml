@@ -8,7 +8,12 @@ dynamic = ["version"]
 description = "Erkennt gesprochene Bibelstellen in Predigten und übergibt sie an OpenLP / Detects spoken Bible references in sermons and sends them to OpenLP"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "Lizenz noch offen / license to be decided" }
+license = { text = "GPL-3.0-or-later" }
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Programming Language :: Python :: 3",
+    "Topic :: Religion",
+]
 dependencies = []
 
 [project.optional-dependencies]

@@ -18,6 +18,7 @@ Erste vollständige Version für den Test in Gemeinden.
   Liste als CSV speichern.
 - **Pakete:** Windows-Installer und portable ZIP, macOS (Apple-Chip und Intel), Linux portabel.
   Selbsttest (`--selbsttest`).
+- **Lizenz:** GNU GPL Version 3 oder neuer (wie OpenLP).
 
 ### Bekannte Grenzen
 

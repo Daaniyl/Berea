@@ -54,6 +54,8 @@ In OpenLP muss die Fernsteuerung (Remote) aktiv sein.
 Detects Bible references in the sermon and shows them in OpenLP.
 On first start the speech model is downloaded (about 1.6 GB, once).
 OpenLP's remote plugin must be enabled.
+
+Lizenz / License: GNU GPL Version 3 oder neuer / or later (siehe/see LIZENZ.txt).
 """
 
 
@@ -106,6 +108,7 @@ def portable_copy(built: Path, name: str) -> Path:
     (stage / "portable.txt").write_text(PORTABLE_NOTE, encoding="utf-8")
     (stage / "daten").mkdir(exist_ok=True)
     (stage / "LIESMICH.txt").write_text(README, encoding="utf-8")
+    shutil.copyfile(ROOT / "LICENSE", stage / "LIZENZ.txt")
     return stage
 
 
@@ -121,6 +124,7 @@ def package(built: Path) -> list[Path]:
                 zf.write(f, Path(APP_FILE) / f.relative_to(stage))
         made.append(z)
         (built / "LIESMICH.txt").write_text(README, encoding="utf-8")   # for the installer
+        shutil.copyfile(ROOT / "LICENSE", built / "LIZENZ.txt")
     elif sys.platform == "darwin":
         stage = DIST / "stage" / "dmg"
         shutil.rmtree(stage, ignore_errors=True)
@@ -128,6 +132,7 @@ def package(built: Path) -> list[Path]:
         subprocess.run(["ditto", str(built), str(stage / built.name)], check=True)
         os.symlink("/Applications", stage / "Programme (Applications)")
         (stage / "LIESMICH.txt").write_text(README, encoding="utf-8")
+        shutil.copyfile(ROOT / "LICENSE", stage / "LIZENZ.txt")
         dmg = OUT / f"{base}.dmg"
         dmg.unlink(missing_ok=True)
         subprocess.run(["hdiutil", "create", "-volname", APP_NAME, "-srcfolder", str(stage),
