@@ -46,7 +46,7 @@ This file makes the program keep its settings and speech models in the folder
 README = f"""{APP_NAME} {__version__}
 
 Erkennt Bibelstellen in der Predigt und zeigt sie in OpenLP.
-Anleitung: https://github.com/Daaniyl/OpenLP_speech-to-text
+Anleitung: https://github.com/Daaniyl/Berea
 
 Beim ersten Start wird das Sprachmodell heruntergeladen (ca. 1,6 GB, einmalig).
 In OpenLP muss die Fernsteuerung (Remote) aktiv sein.
