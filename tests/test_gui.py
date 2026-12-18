@@ -93,7 +93,8 @@ def test_check_mode_operator_shows(app):
     with FakeOpenLP() as fake:
         win = make_window(app, fake, mode="pruefen")
         win.toggle_running()
-        assert wait(app, lambda: not win.engine.running and win.table.rowCount() >= 2)
+        # all three suggestions must be in, otherwise row 1 is not yet Röm 8 (OpenLP runs in its own thread)
+        assert wait(app, lambda: not win.engine.running and win.table.rowCount() >= 3)
         assert fake.live_calls == []
         win.table.selectRow(1)                                   # Röm 8,28–30
         win.show_selected()
