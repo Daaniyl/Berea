@@ -1,6 +1,6 @@
 # Planung: Automatische Bibelstellen-Erkennung für OpenLP
 
-> Status: **Entwurf zur Abstimmung** – noch kein Code. Offene Fragen stehen am Ende.
+> Status: **Phase 0 abgeschlossen** – Ergebnisse: [PHASE0-ERGEBNISSE.md](PHASE0-ERGEBNISSE.md). Offene Fragen stehen am Ende.
 > Arbeitstitel der Anwendung: **„VersHörer“** (Name noch offen, siehe Fragen).
 
 ## 1. Ziel
@@ -22,7 +22,7 @@ nicht vorab schicken.
 | Audio | Auswahl der Audioquelle (alle Eingänge des Rechners, inkl. X32 Line-In / X-USB), Auswahl des Kanals (links/rechts/Kanal N), Pegelanzeige |
 | Spracherkennung | Offline mit *faster-whisper* (Whisper-Modelle), Deutsch + Englisch, Modellgröße wählbar (Leistung vs. Genauigkeit) |
 | Erkennung | Bibelstellen in gesprochener Sprache: Bücher (inkl. Abkürzungen, Varianten wie „1. Mose“ / „Genesis“ / „erstes Buch Mose“), Zahlwörter, Bereiche („Vers 16 bis 18“), Kontext („und in Vers 20 heißt es…“ → gleiches Kapitel) |
-| Modi | **Prüfen**: Vorschlagsliste, Klick auf „Live“ oder „In Ablauf“ · **In Ablauf aufnehmen**: automatisch in den OpenLP-Ablaufplan · **Direkt live**: automatisch live (mit Sicherheitsschwelle und Sperrzeit) |
+| Modi | **Prüfen**: Vorschlagsliste in der Anwendung, Klick auf „Live“ · **In OpenLP-Ablauf aufnehmen**: nur falls stabil (OpenLP-Fehler, siehe Phase 0) · **Direkt live**: automatisch live (mit Sicherheitsschwelle und Sperrzeit) |
 | OpenLP | Verbindung über die offizielle Remote-Schnittstelle (HTTP-API v2), optional mit Passwort; Auswahl der Bibelübersetzung, die in OpenLP installiert ist; Verbindungstest |
 | Bedienung | Live-Transkript, Liste erkannter Stellen mit Zeitstempel, Tastenkürzel (z. B. F9 = letzte Stelle live), Not-Aus „Automatik stoppen“ |
 | Sprache der Oberfläche | Deutsch und Englisch |
@@ -49,14 +49,14 @@ nicht vorab schicken.
 | Option | Bewertung |
 |---|---|
 | **faster-whisper** (Whisper, CTranslate2) | ✅ Sehr gute deutsche Erkennung, läuft auf CPU, GPU optional, offline. **Empfehlung.** |
-| Vosk | Leichtgewichtig, aber deutlich schlechter bei Zahlen/Eigennamen → nur als Fallback für schwache PCs |
+| Vosk | ❌ In Phase 0 getestet: unbrauchbar für Bibelstellen – gestrichen |
 | Cloud (Google, Azure, …) | ❌ Kosten, Internet nötig, Datenschutz (DSGVO) – verworfen |
 
 Details:
 - Audio wird auf 16 kHz mono gewandelt, eine **Sprachaktivitätserkennung (VAD)** schneidet
   Pausen/Musik ab, erkannt wird in kurzen, überlappenden Abschnitten (ca. 3–6 s Verzögerung).
 - Whisper bekommt eine „Vorgabe“ (Prompt) mit Bibelbüchern → bessere Schreibweise der Buchnamen.
-- Modelle: `small` (Standard, ~0,5 GB), `medium` / `large-v3-turbo` (genauer, braucht stärkeren PC).
+- Modelle: **`large-v3-turbo` (Standard, ~1,6 GB)** – in Phase 0 am genauesten und trotzdem schnell; `small` (~0,5 GB) für schwache PCs.
   Download beim ersten Start oder vorab per Knopf; bei der Portable-Version im Programmordner.
 
 ### Bibelstellen-Erkennung (Herzstück, eigenes Modul mit vielen Tests)
@@ -72,7 +72,8 @@ Details:
    - Kontext: „…und dann Vers 7“ → bezieht sich auf das zuletzt genannte Buch/Kapitel
 4. Prüfung gegen die echte Kapitel-/Versanzahl (Johannes hat 21 Kapitel → „Johannes 31“ wird verworfen).
 5. Doppelte Treffer innerhalb kurzer Zeit zusammenfassen; „Sicherheitswert“ je Treffer.
-6. Ausgabe in OpenLP-Schreibweise, z. B. `Joh 3,16-18`.
+6. Ausgabe in OpenLP-Schreibweise **mit Doppelpunkt**, z. B. `Johannes 3:16-18` (OpenLP liest „3,16“ als zwei Kapitel!).
+   Buchname so, wie ihn die gewählte Bibel versteht (automatische Kalibrierung, siehe Phase 0).
 
 Fehlerkennungen vermeiden: „Johannes sagte…“ ohne Zahl ist **keine** Stelle;
 im Modus „Direkt live“ nur Treffer mit hohem Sicherheitswert.
@@ -87,9 +88,9 @@ und einen WebSocket (Port 4317). Geplant genutzt:
 - `GET/POST /api/v2/plugins/bibles/search-options` – Bibelübersetzung auswählen
 - `GET  /api/v2/plugins/bibles/search?text=Joh 3,16` – Stelle prüfen
 - `POST /api/v2/plugins/bibles/live` – direkt live schalten
-- `POST /api/v2/plugins/bibles/add` – in den Ablaufplan aufnehmen
+- `POST /api/v2/plugins/bibles/add` – in den Ablaufplan aufnehmen (⚠️ stürzt im Test ab, OpenLP-Fehler – nur nach Prüfung nutzen)
 
-→ **Phase 0 prüft das gegen eine echte OpenLP-Installation** (3.1.x). OpenLP 2.4 (alte API)
+→ **In Phase 0 gegen ein echtes OpenLP getestet** (Quellcode-Stand = 3.1.8). OpenLP 2.4 (alte API)
 wird nur unterstützt, falls nötig.
 
 Vorteil: Die Anwendung kann auf **demselben PC** oder auf einem **zweiten Rechner im Netzwerk**
@@ -100,7 +101,7 @@ laufen (entlastet den Präsentations-PC).
 ```
 src/vershoerer/
   audio/        Geräteliste, Aufnahme, Kanalwahl, Pegel, VAD
-  stt/          Spracherkennung (Schnittstelle + faster-whisper, optional Vosk)
+  stt/          Spracherkennung (Schnittstelle + faster-whisper)
   detection/    Zahlwörter, Bücherliste (de/en), Parser, Kontext, Prüfung
   openlp/       API-Client, Verbindung, Modi-Logik
   ui/           Hauptfenster, Einstellungen, Übersetzungen
@@ -143,7 +144,7 @@ nicht die Summe mit Musik, Hall und Gemeindegesang.
 
 | Phase | Inhalt | Ergebnis |
 |---|---|---|
-| 0 – Machbarkeit | OpenLP-API gegen echte Installation testen; Whisper mit echter Predigtaufnahme testen | Bestätigte Technik |
+| 0 – Machbarkeit ✅ | OpenLP-API getestet; Whisper mit Testaufnahme getestet; Prüfwerkzeuge in `werkzeuge/` | Bestätigte Technik |
 | 1 – Erkennung | Bücherliste, Zahlwörter, Parser, Kontext – mit umfangreichen Tests | Erkennung ohne Audio testbar |
 | 2 – Audio & Sprache | Geräteauswahl, Aufnahme, VAD, Whisper-Anbindung; Testmodus mit Audiodatei | Live-Transkript |
 | 3 – OpenLP | API-Client, Verbindungstest, Bibelauswahl, Modi Prüfen/Ablauf/Live | Stellen erscheinen in OpenLP |

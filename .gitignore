@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*_bericht.json
+*.wav
+*.mp3
+.venv/
