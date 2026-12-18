@@ -6,6 +6,7 @@ import time
 import pytest
 
 from bibleref import find_references
+from bibleref.books import BOOKS
 from bibleref.detector import Detection
 from bibleref.openlp import BibleSetup, OpenLPClient, OpenLPError, Separators, calibrate
 from bibleref.presenter import (INVALID, IN_SERVICE, LIVE, MISSING_BOOK, NEW, REPLACED, SHOWN, Presenter,
@@ -302,3 +303,22 @@ def test_end_to_end_with_detector(fake, client, setup):
         for d in detector.feed(text, t * 10):
             p.process(d)
     assert fake.live_calls[-1] == "1. Korinther 13:7"
+
+
+def test_calibration_english_book_names():
+    # A German bible text installed with English book names ("John", "1 Kings", "Song of Solomon"):
+    # the German sermon is still matched, every book must be found without ambiguity.
+    names = ("Genesis;Exodus;Leviticus;Numbers;Deuteronomy;Joshua;Judges;Ruth;1 Samuel;2 Samuel;1 Kings;"
+             "2 Kings;1 Chronicles;2 Chronicles;Ezra;Nehemiah;Esther;Job;Psalms;Proverbs;Ecclesiastes;"
+             "Song of Solomon;Isaiah;Jeremiah;Lamentations;Ezekiel;Daniel;Hosea;Joel;Amos;Obadiah;Jonah;"
+             "Micah;Nahum;Habakkuk;Zephaniah;Haggai;Zechariah;Malachi;Matthew;Mark;Luke;John;Acts;Romans;"
+             "1 Corinthians;2 Corinthians;Galatians;Ephesians;Philippians;Colossians;1 Thessalonians;"
+             "2 Thessalonians;1 Timothy;2 Timothy;Titus;Philemon;Hebrews;James;1 Peter;2 Peter;1 John;"
+             "2 John;3 John;Jude;Revelation").split(";")
+    assert len(names) == 66
+    books = [(n, b.osis, b.chapters) for n, b in zip(names, BOOKS)]
+    with FakeOpenLP(books=books) as f:
+        s = calibrate(OpenLPClient(port=f.port))
+    assert s.missing == [] and s.warnings == {}
+    assert s.names["John"] == "John" and s.names["1John"] == "1 John" and s.names["Jude"] == "Jude"
+    assert s.query(Reference("Song", 2, ((4, 4),))) == "Song of Solomon 2:4"

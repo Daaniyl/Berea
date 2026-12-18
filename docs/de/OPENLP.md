@@ -35,6 +35,8 @@ Die Anwendung prüft die Verbindung und meldet sich an. Danach **lernt sie die B
 - **Buchnamen:** OpenLP versteht nur die Buchnamen, die in der jeweiligen Bibel stehen, zum Beispiel
   „Johannes“, „Joh“ oder „John“. Die Anwendung probiert für alle 66 Bücher aus, welche Schreibweise
   **genau ein** Buch findet. Das verhindert zum Beispiel, dass „Phil“ auch den Philemonbrief trifft.
+  Eine deutsche Bibel mit **englischen Buchnamen** („John“, „1 Kings“, „Song of Solomon“) geht
+  genauso: Der Prediger sagt „Johannes 3,16“, Berea schickt „John 3:16“ an OpenLP.
 - **Trennzeichen:** Standard ist „Johannes 3:16-18,20“. Wer in OpenLP unter *Einstellungen → Bibeln*
   eigene Trennzeichen eingestellt hat, wird automatisch erkannt.
 
