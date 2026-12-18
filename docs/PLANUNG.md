@@ -150,7 +150,7 @@ nicht die Summe mit Musik, Hall und Gemeindegesang.
 | 3 – OpenLP ✅ | API-Client, Anmeldung, Bibelauswahl, Buchnamen und Trennzeichen lernen, Prüfung jeder Stelle, Modi Prüfen/Live (Ablauf nur experimentell) – 235 Tests ([Anleitung](de/OPENLP.md)) | Stellen erscheinen in OpenLP |
 | 4 – Oberfläche ✅ | Hauptfenster, Einstellungen, Pegel, Tastenkürzel (F9, Esc), Testmodus, DE/EN, portable Einstellungen – 245 Tests ([Bedienung](de/BEDIENUNG.md)) | Bedienbare Anwendung |
 | 5 – Pakete ✅ | GitHub Actions: Windows-Installer + portable ZIP, macOS-DMG (Apple-Chip und Intel), Linux portabel; Selbsttest jedes Pakets ([Installation](de/INSTALLATION.md)) | Download-fertige Releases |
-| 6 – Doku & Test | Anleitung DE+EN, Test in eurer Gemeinde, Fehlerbehebung | Version 1.0 |
+| 6 – Doku & Test ⏳ | Beta 0.9: Testplan, CSV-Export zur Auswertung, Fehler-Vorlagen auf GitHub, weitere Formulierungen (Psalm mit Ordnungszahl) – 266 Tests. **Offen:** Test in eurer Gemeinde, Name und Lizenz, Fehlerbehebung | Version 1.0 |
 
 Die Anleitung (`docs/de/`, `docs/en/`) wird ab Phase 1 laufend mitgeführt.
 Commits erfolgen auf Deutsch.

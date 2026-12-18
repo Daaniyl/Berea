@@ -20,7 +20,7 @@ Kapitel 8, die Verse 28 bis 30“. Die Erkennung sucht darin Bibelstellen.
 - Aufzählungen: „Vers 16 und 18“, „Verse 1 bis 3 und Vers 5“
 - Über Kapitelgrenzen: „Johannes 3, 16 bis 4, 2“
 - Kapitel vor dem Buch: „Kapitel 13 im ersten Korintherbrief“, „im dritten Kapitel des Johannesevangeliums“
-- Ganze Kapitel: „Psalm 23“, „Römer 8“
+- Ganze Kapitel: „Psalm 23“, „Römer 8“, auch mit Ordnungszahl: „der dreiundzwanzigste Psalm“, „im 23. Psalm“
 - Bücher mit nur einem Kapitel: „Judas Vers 24“, „Judas 24“, „Philemon 6“
 - Zahlwörter, falls die Spracherkennung sie ausschreibt: „Kapitel drei, Vers sechzehn“, „hundertneunzehn“
 

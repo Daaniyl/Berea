@@ -12,6 +12,8 @@ and context: after "Johannes 3" a later "in Vers 16" means Johannes 3,16.
 
 from __future__ import annotations
 
+import dataclasses
+
 import re
 import time as _time
 from dataclasses import dataclass
@@ -253,6 +255,16 @@ class Detector:
             chapter, k = toks[k].value, k + 1
         elif k + 1 < n and toks[k].kind == "ord" and toks[k + 1].text in KAPITEL:
             chapter, k, saw_kap = toks[k].value, k + 2, True
+
+        if chapter is None and book.osis == "Ps":
+            # "der dreiundzwanzigste Psalm", "im 23. Psalm"
+            if m.start - 1 >= floor and toks[m.start - 1].kind == "ord":
+                chapter, m = toks[m.start - 1].value, dataclasses.replace(m, start=m.start - 1)
+            elif m.start - 2 >= floor and toks[m.start - 1].text == "." and toks[m.start - 2].digits:
+                chapter, m = toks[m.start - 2].value, dataclasses.replace(m, start=m.start - 2)
+            if chapter is not None:
+                saw_kap = True
+                k = m.end
 
         if chapter is None:
             back = self._chapter_before(toks, m.start, floor)

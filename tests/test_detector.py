@@ -193,6 +193,33 @@ def test_mentioning_same_book_keeps_chapter():
     assert [d.reference.display() for d in det.feed("in Vers 30", 20)] == ["Joh 3,30"]
 
 
+@pytest.mark.parametrize("text,expected", [
+    ("Wir lesen den dreiundzwanzigsten Psalm.", ["Ps 23"]),
+    ("Im 23. Psalm heißt es", ["Ps 23"]),
+    ("Der hundertneunzehnte Psalm, Vers 105", ["Ps 119,105"]),
+    ("Im ersten Psalm", ["Ps 1"]),
+])
+def test_psalm_with_ordinal(text, expected):
+    assert refs(text) == expected
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Lukas 15 ab Vers 11", ["Lk 15,11ff"]),
+    ("im Johannesevangelium Kapitel 3, Vers 16", ["Joh 3,16"]),
+    ("im ersten Johannesbrief, Kapitel 4, Vers 8", ["1Joh 4,8"]),
+    ("in der Apostelgeschichte im zweiten Kapitel", ["Apg 2"]),
+    ("zweiter Timotheus 3, 16", ["2Tim 3,16"]),
+    ("Psalm einhundertneunzehn, Vers hundertfünf", ["Ps 119,105"]),
+    ("Römer acht achtundzwanzig", ["Röm 8,28"]),
+    ("das fünfte Buch Mose, Kapitel 6, Vers 4", ["5Mo 6,4"]),
+    ("Deuteronomium 6, 4", ["5Mo 6,4"]),
+    ("Johannes 3, 16 bis 4, 2", ["Joh 3,16–4,2"]),
+    ("Klagelieder 3, Verse 22 und 23", ["Klgl 3,22–23"]),
+])
+def test_more_sermon_phrasings(text, expected):
+    assert refs(text) == expected
+
+
 def test_joined_multiword_name():
     # Whisper (small) wrote "Buchmose" as one word.
     assert refs("Wir lesen im ersten Buchmose, Kapitel 1, Vers 1.") == ["1Mo 1,1"]

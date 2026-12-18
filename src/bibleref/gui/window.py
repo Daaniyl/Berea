@@ -49,6 +49,8 @@ class MainWindow(QMainWindow):
         file_menu = self.menuBar().addMenu(tr("menu_file"))
         self.file_action = QAction(tr("file_test"), self, triggered=self.start_file)
         file_menu.addAction(self.file_action)
+        file_menu.addAction(QAction(tr("export"), self, triggered=self.export_list,
+                                    shortcut=QKeySequence.StandardKey.Save))
         file_menu.addAction(QAction(tr("settings"), self, triggered=self.open_settings))
         file_menu.addSeparator()
         file_menu.addAction(QAction(tr("quit"), self, triggered=self.close, shortcut=QKeySequence.StandardKey.Quit))
@@ -321,6 +323,25 @@ class MainWindow(QMainWindow):
         if reconnect and (self.engine.presenter or self.engine.running):
             self.engine.reconnect()
         self._save()
+
+    def export_rows(self) -> list[dict]:
+        """Suggestions in the order they were detected (the table shows the newest first)."""
+        rows = []
+        for r in range(self.table.rowCount() - 1, -1, -1):
+            sid = self.table.item(r, 0).data(Qt.ItemDataRole.UserRole)
+            rows.append({"id": self.table.item(r, 0).text(), "clock": self.table.item(r, 1).text(),
+                         "suggestion": self._suggestions[sid]})
+        return rows
+
+    def export_list(self, path: str | None = None) -> None:
+        from ..export import write_csv
+
+        if not path:
+            name = time.strftime("bibelstellen-%Y-%m-%d.csv")
+            path, _ = QFileDialog.getSaveFileName(self, tr("export"), name, tr("export_filter"))
+        if path:
+            write_csv(path, self.export_rows())
+            self.statusBar().showMessage(tr("export_done", path=path), 8000)
 
     def about(self) -> None:
         QMessageBox.about(self, tr("about"), tr("about_text", version=VERSION))

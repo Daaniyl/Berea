@@ -1,26 +1,28 @@
-# OpenLP Speech-to-Text – Bibelstellen-Erkennung für OpenLP
+# Bibelstellen für OpenLP
 
 *[English version below](#english)*
 
-> **Status: in Entwicklung** – Phase 5 von 6 ist fertig: Es gibt Installer und portable Versionen für Windows, macOS und Linux ([Installation](docs/de/INSTALLATION.md)). Als Nächstes folgen der Test in einer Gemeinde und Version 1.0.
-> Eine installierbare Anwendung gibt es noch nicht. Fortschritt: [docs/PLANUNG.md](docs/PLANUNG.md)
+> **Status: Beta (Version 0.9)** – alle Funktionen sind fertig und automatisch getestet.
+> Jetzt folgt der Test in echten Gottesdiensten ([Testplan](docs/de/TESTPLAN.md)), danach Version 1.0.
 
 ## Worum geht es?
 
 Viele Prediger schicken ihr Skript nicht vorab. Das Technik-Team muss dann während der Predigt
-die genannten Bibelstellen in OpenLP suchen – das dauert oft zu lange.
+die genannten Bibelstellen in OpenLP suchen. Das dauert oft zu lange.
 
-Diese Anwendung hört über das Mischpult mit (z. B. Behringer X32 per Line-In), wandelt die Predigt
+Dieses Programm hört über das Mischpult mit (z. B. Behringer X32 per Line-In). Es wandelt die Predigt
 **offline auf dem eigenen Rechner** in Text um, erkennt darin Bibelstellen und gibt sie an OpenLP weiter:
-zur **Prüfung** durch den Techniker oder **direkt live**.
+zur **Prüfung** durch die Person an der Technik oder **direkt live**.
 
-- Läuft auf Windows, macOS und Linux – überall, wo OpenLP läuft
-- Keine Cloud, keine Kosten, keine Audiospeicherung (Datenschutz)
+- Läuft auf Windows, macOS und Linux, also überall, wo OpenLP läuft
+- Installer und **portable Version** (USB-Stick)
+- Keine Cloud, keine Kosten, keine Tonaufnahme (Datenschutz)
+- Oberfläche auf Deutsch und Englisch
 - Für alle Gemeinden frei verfügbar
 
 ![Hauptfenster](docs/bilder/hauptfenster.png)
 
-## Was die Erkennung schon kann
+## Was die Erkennung kann
 
 Sie versteht, wie Prediger Stellen tatsächlich aussprechen:
 
@@ -32,81 +34,76 @@ Sie versteht, wie Prediger Stellen tatsächlich aussprechen:
 | „Kapitel 13 im ersten Korintherbrief, Vers 4“ | 1Kor 13,4 | `1. Korinther 13:4` |
 | „im ersten Buch Mose, Kapitel 1, Vers 1“ | 1Mo 1,1 | `1. Mose 1:1` |
 | „Johannes 3 ab Vers 16“ | Joh 3,16ff | `Johannes 3:16-` |
-| „Psalm 23“ | Ps 23 | `Psalm 23` |
-| „Philippa 4, 13“ (Fehler der Spracherkennung) | Phil 4,13 | `Philipper 4:13` |
+| „der dreiundzwanzigste Psalm“ | Ps 23 | `Psalm 23` |
+| „Philippa 4, 13“ (Hörfehler der Spracherkennung) | Phil 4,13 | `Philipper 4:13` |
 
-Nicht erkannt werden absichtlich Sätze wie „Wie Johannes sagte …“, „Markus hat 2 Kinder“ oder
-„Johannes kam 15 Minuten später“. Jede Erkennung hat einen **Sicherheitswert**; im Modus „Direkt live“
-werden nur sehr sichere Stellen automatisch gezeigt.
+Absichtlich **nicht** erkannt werden Sätze wie „Wie Johannes sagte …“, „Markus hat 2 Kinder“ oder
+„Johannes kam 15 Minuten später“. Jede Erkennung hat einen **Sicherheitswert**. Im Modus „Direkt live“
+gehen nur sehr sichere Stellen automatisch auf die Leinwand, und jede Stelle wird vorher in der Bibel
+nachgeschlagen. Mehr dazu: [Bibelstellen-Erkennung](docs/de/ERKENNUNG.md)
 
-Mehr dazu: [docs/de/ERKENNUNG.md](docs/de/ERKENNUNG.md)
+## Anleitungen
 
-## Herunterladen
+| | |
+|---|---|
+| [Installation](docs/de/INSTALLATION.md) | Download, Windows/macOS/Linux, portable Version, erster Start |
+| [Audio & X32](docs/de/AUDIO.md) | Mischpult einrichten, Kanalwahl, welches Sprachmodell für welchen Rechner |
+| [OpenLP-Anbindung](docs/de/OPENLP.md) | Fernsteuerung in OpenLP aktivieren, Modi Prüfen und Direkt live |
+| [Bedienung](docs/de/BEDIENUNG.md) | Hauptfenster, Tastenkürzel (F9, Esc), Liste speichern |
+| [Testplan](docs/de/TESTPLAN.md) | So testet ihr das Programm in eurem Gottesdienst |
+| [Änderungen](AENDERUNGEN.md) | Was sich in welcher Version geändert hat |
 
-Installer und portable Versionen: [Installation](docs/de/INSTALLATION.md).
-Bis zur ersten offiziellen Version gibt es Testpakete unter *Actions → Pakete*.
+Fehler und Wünsche bitte auf GitHub unter **Issues** melden.
 
-## Ausprobieren (für Technik-Interessierte)
+## Für Entwickler
 
-Voraussetzung: Python 3.10 oder neuer. Die Oberfläche starten:
-
-```
-python -m pip install -e ".[live,gui]"
-python -m bibleref.gui
-```
-
-Bedienung: [docs/de/BEDIENUNG.md](docs/de/BEDIENUNG.md). Für Technik-Interessierte gibt es auch die Kommandozeile:
-
-```
-python -m pip install -e .
-python -m bibleref "Wir lesen heute aus dem Römerbrief, Kapitel 8, die Verse 28 bis 30"
-```
-
-Live vom Mischpult oder mit einer Aufnahme testen (Spracherkennung offline):
+Voraussetzung ist Python 3.10 oder neuer.
 
 ```
-python -m pip install -e ".[live]"
-python -m bibleref geraete
-python -m bibleref live --geraet 3 --kanal 1
-python -m bibleref datei predigt.mp3
+python -m pip install -e ".[live,gui,dev]"
+python -m bibleref.gui                # Oberfläche
+python -m bibleref "Römer 8, Verse 28 bis 30"   # nur Erkennung, Kommandozeile
+python -m pytest                      # automatische Tests
+python packaging/build.py --pruefen   # Paket für dieses System bauen
 ```
 
-Anleitung inklusive X32-Einstellungen: [docs/de/AUDIO.md](docs/de/AUDIO.md)
+Die Kommandozeile (`python -m bibleref live|datei|openlp …`) ist in [Audio](docs/de/AUDIO.md) und
+[OpenLP](docs/de/OPENLP.md) beschrieben. Prüfwerkzeuge: [werkzeuge/LIESMICH.md](werkzeuge/LIESMICH.md).
+Planung und Hintergründe: [PLANUNG.md](docs/PLANUNG.md), [Ergebnisse Phase 0](docs/PHASE0-ERGEBNISSE.md).
 
-Mit OpenLP verbinden – erst nur Vorschläge, dann auf Wunsch automatisch live:
+## Entstehung
 
-```
-python -m bibleref openlp
-python -m bibleref live --geraet 3 --kanal 1 --openlp --modus pruefen
-python -m bibleref live --geraet 3 --kanal 1 --openlp --modus live
-```
+Dieses Programm wurde mit **Claude** (Anthropic) programmiert. Den Anstoß gab eine Gemeinde, deren
+Technik-Team die Bibelstellen bisher während der Predigt von Hand suchen musste.
 
-Anleitung: [docs/de/OPENLP.md](docs/de/OPENLP.md)
+Es nutzt [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (Spracherkennung,
+Whisper-Modelle von OpenAI), [Silero VAD](https://github.com/snakers4/silero-vad),
+[Qt for Python](https://www.qt.io/qt-for-python) und die Fernsteuerung von [OpenLP](https://openlp.org).
 
-Prüfwerkzeuge für eure OpenLP-Installation und eure Audiotechnik: [werkzeuge/LIESMICH.md](werkzeuge/LIESMICH.md)
-
-## Dokumentation
-
-- [Installation](docs/de/INSTALLATION.md) · [Bedienung](docs/de/BEDIENUNG.md) · [Planung](docs/PLANUNG.md) · [Ergebnisse Phase 0](docs/PHASE0-ERGEBNISSE.md) · [Bibelstellen-Erkennung](docs/de/ERKENNUNG.md) · [Audio & Spracherkennung](docs/de/AUDIO.md) · [OpenLP-Anbindung](docs/de/OPENLP.md)
+**Lizenz:** wird noch festgelegt (Vorschlag: GPL-3.0, wie OpenLP).
 
 ---
 
 ## English
 
-**Bible reference detection for OpenLP.** Many preachers do not send their notes in advance, so the
-media team has to look up every Bible reference in OpenLP during the sermon. This application listens
-to the sermon through the mixing desk, transcribes it **offline on your own computer**, detects Bible
-references and hands them to OpenLP – either as suggestions for the operator to confirm or directly live.
+**Bible references for OpenLP.** Many preachers do not send their notes in advance, so the media team
+has to look up every Bible reference in OpenLP during the sermon. This program listens to the sermon
+through the mixing desk, transcribes it **offline on your own computer**, detects Bible references and
+hands them to OpenLP, either as suggestions for the operator to confirm or directly live.
 
-> **Status: in development** – phase 5 of 6 is done: installers and portable versions for Windows, macOS and Linux ([installation](docs/en/INSTALLATION.md)).
+> **Status: beta (version 0.9)** – all features are done and tested automatically. Next: testing in real
+> services ([test plan](docs/en/TEST-PLAN.md)), then version 1.0.
 
-- Runs on Windows, macOS and Linux – wherever OpenLP runs
+- Windows, macOS and Linux, wherever OpenLP runs. Installer and **portable version**
 - No cloud, no costs, no audio is stored
-- Free for every church to use
+- Interface in German and English. Free for every church
 
 **Languages:** the detection currently understands **German** sermons (book names, spoken numbers,
-"Kapitel"/"Vers"). The design allows adding further languages (English is planned).
+"Kapitel"/"Vers"). The design allows adding further languages.
 
-**Try it:** `python -m pip install -e ".[live,gui]"`, then `python -m bibleref.gui`. Guide: [docs/en/USAGE.md](docs/en/USAGE.md)
+**Guides:** [Installation](docs/en/INSTALLATION.md) · [Audio & X32](docs/en/AUDIO.md) ·
+[OpenLP](docs/en/OPENLP.md) · [Usage](docs/en/USAGE.md) · [Test plan](docs/en/TEST-PLAN.md) ·
+[Detection](docs/en/RECOGNITION.md)
 
-Details: [docs/en/RECOGNITION.md](docs/en/RECOGNITION.md) · Audio & X32 setup: [docs/en/AUDIO.md](docs/en/AUDIO.md) · OpenLP: [docs/en/OPENLP.md](docs/en/OPENLP.md) · Test tools: [werkzeuge/LIESMICH.md](werkzeuge/LIESMICH.md)
+**Credits:** this program was written with **Claude** (Anthropic). It builds on faster-whisper,
+Silero VAD, Qt for Python and OpenLP's remote API. **License:** to be decided (proposal: GPL-3.0, like OpenLP).

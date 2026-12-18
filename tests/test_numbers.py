@@ -32,3 +32,11 @@ def test_ordinal(word, value):
 @pytest.mark.parametrize("word", ["acht", "sieben", "psalmen", "meisten", "christen", "ester", "erst", "versen"])
 def test_ordinal_rejects(word):
     assert ordinal(word) is None
+
+
+@pytest.mark.parametrize("word,value", [
+    ("hundertneunzehnte", 119), ("hundertneunzehnten", 119), ("hundertste", 100),
+    ("hundertfünfzigsten", 150), ("einhundertdritte", 103), ("hundertunderste", 101),
+])
+def test_ordinal_hundreds(word, value):
+    assert ordinal(word) == value

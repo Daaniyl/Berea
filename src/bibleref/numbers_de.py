@@ -49,6 +49,15 @@ def cardinal(word: str) -> int | None:
 def ordinal(word: str) -> int | None:
     """Parse a German ordinal word ("erste", "dritten", "dreiundzwanzigsten") – an ending is required."""
     word = word.lower()
+    if "hundert" in word:   # "hundertneunzehnte" (Psalm 119), "hundertste", "zweihundertsten"
+        head, _, tail = word.partition("hundert")
+        hundreds = 1 if head in ("", "ein") else cardinal(head)
+        if hundreds is None or not 1 <= hundreds <= 9:
+            return None
+        if tail in ("st" + e for e in _ORD_ENDINGS):
+            return hundreds * 100
+        rest = ordinal(tail.removeprefix("und"))
+        return hundreds * 100 + rest if rest is not None and rest < 100 else None
     for ending in _ORD_ENDINGS:
         if word.endswith(ending) and len(word) > len(ending) + 2:
             stem = word[: -len(ending)]

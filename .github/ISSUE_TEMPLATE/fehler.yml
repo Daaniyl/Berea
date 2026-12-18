@@ -1,0 +1,36 @@
+name: Fehler melden / Bug report
+description: Etwas funktioniert nicht / something does not work
+labels: ["Fehler"]
+body:
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert? / What happened?
+      description: Was habt ihr getan, was ist passiert, was hättet ihr erwartet? / What did you do, what happened, what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Programmversion / Program version
+      description: Hilfe → Über … / Help → About …
+  - type: dropdown
+    id: system
+    attributes:
+      label: Betriebssystem / Operating system
+      options: ["Windows 10", "Windows 11", "macOS (Apple-Chip)", "macOS (Intel)", "Linux", "anderes / other"]
+  - type: input
+    id: openlp
+    attributes:
+      label: OpenLP-Version und Bibel / OpenLP version and bible
+  - type: input
+    id: audio
+    attributes:
+      label: Audio (Mischpult, Anschluss) / Audio (mixer, connection)
+      placeholder: "z. B. X32 über Line-In / e.g. X32 via line-in"
+  - type: textarea
+    id: bericht
+    attributes:
+      label: Selbsttest-Bericht / self-test report
+      description: "Inhalt von bericht.txt (Bibelstellen-OpenLP --selbsttest bericht.txt)"
+      render: text

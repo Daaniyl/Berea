@@ -13,7 +13,7 @@ Kapitel 8, die Verse 28 bis 30". The detector finds Bible references in it.
   "im ersten Buch Mose"), alternative names ("Genesis", "Kohelet").
 - **Chapters and verses:** "3, 16", "3:16", "Kapitel 3, Vers 16"; ranges ("16 bis 18", "16 f", "16 ff",
   "ab Vers 16"), lists ("16 und 18"), ranges across chapters ("3, 16 bis 4, 2"), chapter before book
-  ("Kapitel 13 im ersten Korintherbrief"), whole chapters ("Psalm 23"), single-chapter books
+  ("Kapitel 13 im ersten Korintherbrief"), whole chapters ("Psalm 23", also "der dreiundzwanzigste Psalm"), single-chapter books
   ("Judas 24"), and spelled-out numbers ("Kapitel drei, Vers sechzehn").
 - **Context:** after "Johannes 3", a later "in Vers 16" means John 3:16; after the book is named,
   "Kapitel 8, Vers 28" in the next sentence uses that book. Context lasts 10 minutes.

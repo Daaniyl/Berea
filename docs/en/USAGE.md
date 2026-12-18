@@ -70,6 +70,11 @@ You can switch the mode at any time, even while running.
 | book missing | the selected bible does not contain this book |
 | detected | OpenLP is not connected. The reference is only listed |
 
+## Save the list
+
+*File → Save list (CSV) …* (Ctrl+S) saves all detected references as a table for Excel or LibreOffice.
+The columns "Richtig?" (correct?) and "Bemerkung" (note) are for your evaluation, see the [test plan](TEST-PLAN.md).
+
 ## Test mode
 
 *File → Test mode: play an audio file …* plays a recording in real time, as if someone were preaching.

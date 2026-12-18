@@ -84,7 +84,7 @@ def make_window(app, fake, mode="live", sentences=SENTENCES, port=None):
     return win
 
 
-def test_live_mode_end_to_end(app):
+def test_live_mode_end_to_end(app, tmp_path):
     with FakeOpenLP() as fake:
         win = make_window(app, fake)
         win.show()
@@ -96,6 +96,11 @@ def test_live_mode_end_to_end(app):
         assert "Buch fehlt" in win.table.item(0, 4).text()
         assert "gezeigt" in win.table.item(2, 4).text() and "LIVE" in win.table.item(1, 4).text()
         assert "Johannes" in win.transcript.toPlainText()
+        csv_path = tmp_path / "liste.csv"
+        win.export_list(str(csv_path))
+        lines = csv_path.read_text(encoding="utf-8-sig").splitlines()
+        assert lines[0].startswith("Nr;Uhrzeit;Stelle") and len(lines) == 4
+        assert "Joh 3,16;Johannes 3:16;0,98;direkt;gezeigt" in lines[1] and "Hi 19,25" in lines[3]
         assert "Testbibel" not in win.openlp_label.text() and "Luther 2017" in win.openlp_label.text()
         win.engine.shutdown()
         win.close()

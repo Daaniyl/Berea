@@ -84,6 +84,12 @@ Fett gedruckte Zeilen sind sichere Erkennungen.
 - **Statuszeile**: Verzögerung (Satzende bis Erkennung), Verbindung zu OpenLP. Ist die Verbindung
   verloren gegangen (z. B. weil OpenLP neu gestartet wurde): **OpenLP neu verbinden** klicken.
 
+## Liste speichern
+
+*Datei → Liste speichern (CSV) …* (Strg+S) speichert alle erkannten Stellen als Tabelle, die sich in
+Excel oder LibreOffice öffnen lässt. Die Spalten „Richtig?“ und „Bemerkung“ sind zum Ausfüllen gedacht,
+siehe [Testplan](TESTPLAN.md).
+
 ## Testmodus
 
 *Datei → Testmodus: Audiodatei abspielen …* spielt eine Aufnahme in Echtzeit ab, als ob gerade
