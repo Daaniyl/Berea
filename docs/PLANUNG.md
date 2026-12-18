@@ -147,7 +147,7 @@ nicht die Summe mit Musik, Hall und Gemeindegesang.
 | 0 – Machbarkeit ✅ | OpenLP-API getestet; Whisper mit Testaufnahme getestet; Prüfwerkzeuge in `werkzeuge/` | Bestätigte Technik |
 | 1 – Erkennung ✅ | Bücherliste, Zahlwörter, Parser, Kontext – 179 automatische Tests ([Details](de/ERKENNUNG.md)) | Erkennung ohne Audio testbar |
 | 2 – Audio & Sprache ✅ | Geräteauswahl, Kanalwahl, Umrechnung, Pegel, VAD, Whisper-Anbindung; Testmodus mit Audiodatei – 204 Tests ([Anleitung](de/AUDIO.md)) | Live-Transkript |
-| 3 – OpenLP | API-Client, Verbindungstest, Bibelauswahl, Modi Prüfen/Ablauf/Live | Stellen erscheinen in OpenLP |
+| 3 – OpenLP ✅ | API-Client, Anmeldung, Bibelauswahl, Buchnamen und Trennzeichen lernen, Prüfung jeder Stelle, Modi Prüfen/Live (Ablauf nur experimentell) – 235 Tests ([Anleitung](de/OPENLP.md)) | Stellen erscheinen in OpenLP |
 | 4 – Oberfläche | Hauptfenster, Einstellungen, Tastenkürzel, DE/EN | Bedienbare Anwendung |
 | 5 – Pakete | GitHub Actions: Installer + Portable für Win/macOS/Linux | Download-fertige Releases |
 | 6 – Doku & Test | Anleitung DE+EN, Test in eurer Gemeinde, Fehlerbehebung | Version 1.0 |
