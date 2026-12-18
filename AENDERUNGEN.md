@@ -19,6 +19,7 @@ Erste vollständige Version für den Test in Gemeinden.
 - **Pakete:** Windows-Installer und portable ZIP, macOS (Apple-Chip und Intel), Linux portabel.
   Selbsttest (`--selbsttest`).
 - **Lizenz:** GNU GPL Version 3 oder neuer (wie OpenLP).
+- **Name:** Das Programm heißt jetzt **Berea** (Apostelgeschichte 17,11).
 
 ### Bekannte Grenzen
 

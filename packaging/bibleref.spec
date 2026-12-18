@@ -9,7 +9,7 @@ ROOT = Path(SPECPATH).parent
 sys.path.insert(0, str(ROOT / "src"))
 from bibleref import APP_NAME, __version__  # noqa: E402
 
-APP_FILE = "Bibelstellen-OpenLP"   # Dateiname des Programms (ohne Leer- und Sonderzeichen)
+APP_FILE = "Berea"   # Dateiname des Programms (ohne Leer- und Sonderzeichen)
 
 datas = collect_data_files("faster_whisper")            # Silero-VAD-Modell
 datas += collect_data_files("bibleref", includes=["gui/icon.png"])

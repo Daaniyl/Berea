@@ -1,4 +1,4 @@
-# Bibelstellen für OpenLP
+# Berea – Bibelstellen für OpenLP
 
 *[English version below](#english)*
 
@@ -65,11 +65,17 @@ python -m bibleref.gui                # Oberfläche
 python -m bibleref "Römer 8, Verse 28 bis 30"   # nur Erkennung, Kommandozeile
 python -m pytest                      # automatische Tests
 python packaging/build.py --pruefen   # Paket für dieses System bauen
+python packaging/make_icon.py bild.png # eigenes Icon übernehmen (quadratisch, z. B. 1024 px)
 ```
 
 Die Kommandozeile (`python -m bibleref live|datei|openlp …`) ist in [Audio](docs/de/AUDIO.md) und
 [OpenLP](docs/de/OPENLP.md) beschrieben. Prüfwerkzeuge: [werkzeuge/LIESMICH.md](werkzeuge/LIESMICH.md).
 Planung und Hintergründe: [PLANUNG.md](docs/PLANUNG.md), [Ergebnisse Phase 0](docs/PHASE0-ERGEBNISSE.md).
+
+## Name
+
+**Berea** erinnert an die Christen in Beröa, die „täglich in der Schrift forschten, ob sich’s so verhielte“
+(Apostelgeschichte 17,11). Genau dabei hilft das Programm: Die genannte Stelle steht sofort auf der Leinwand.
 
 ## Entstehung
 
@@ -88,7 +94,8 @@ Es gibt keine Gewährleistung.
 
 ## English
 
-**Bible references for OpenLP.** Many preachers do not send their notes in advance, so the media team
+**Berea – Bible references for OpenLP.** The name recalls the Bereans, who "examined the Scriptures
+every day to see if these things were so" (Acts 17:11). Many preachers do not send their notes in advance, so the media team
 has to look up every Bible reference in OpenLP during the sermon. This program listens to the sermon
 through the mixing desk, transcribes it **offline on your own computer**, detects Bible references and
 hands them to OpenLP, either as suggestions for the operator to confirm or directly live.

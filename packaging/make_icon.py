@@ -1,6 +1,9 @@
-"""Draws the program icon (open book with sound waves) with Qt.
+"""Creates the program icon.
 
-    python packaging/make_icon.py   ->  src/bibleref/gui/icon.png (512 px), packaging/icon.ico
+    python packaging/make_icon.py              draws the built-in icon (open book with sound waves)
+    python packaging/make_icon.py bild.png     uses your own square picture (e.g. 1024 x 1024)
+
+Output: src/bibleref/gui/icon.png (512 px) and packaging/icon.ico (Windows, 16-256 px).
 """
 
 import os
@@ -47,7 +50,19 @@ def draw(size: int = 512) -> QImage:
 def main() -> int:
     app = QGuiApplication.instance() or QGuiApplication(sys.argv)  # noqa: F841
     png = ROOT / "src" / "bibleref" / "gui" / "icon.png"
-    draw(512).save(str(png))
+    if len(sys.argv) > 1:
+        src = QImage(sys.argv[1])
+        if src.isNull():
+            print(f"Bild nicht lesbar: {sys.argv[1]}")
+            return 1
+        if src.width() != src.height():
+            side = min(src.width(), src.height())   # crop to a centred square
+            src = src.copy((src.width() - side) // 2, (src.height() - side) // 2, side, side)
+        img = src.convertToFormat(QImage.Format.Format_ARGB32).scaled(
+            512, 512, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
+    else:
+        img = draw(512)
+    img.save(str(png))
     try:
         from PIL import Image
         Image.open(png).save(ROOT / "packaging" / "icon.ico",

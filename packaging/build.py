@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from bibleref import APP_NAME, __version__  # noqa: E402
 
-APP_FILE = "Bibelstellen-OpenLP"
+APP_FILE = "Berea"
 DIST = ROOT / "dist"
 OUT = DIST / "pakete"
 

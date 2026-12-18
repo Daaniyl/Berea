@@ -10,7 +10,7 @@ Plan for **three steps over two to three weeks**.
 | ✔ | Check | How |
 |---|---|---|
 | ☐ | Program starts | Installer or portable version, see [Installation](INSTALLATION.md) |
-| ☐ | Self-test | `Bibelstellen-OpenLP --selbsttest report.txt` → last line "ERGEBNIS: OK" |
+| ☐ | Self-test | `Berea --selbsttest report.txt` → last line "ERGEBNIS: OK" |
 | ☐ | OpenLP connected | Settings → OpenLP → **Test connection** → "66 of 66 books" (or 27 for a New Testament) |
 | ☐ | Right bible | The bible you show in services |
 | ☐ | Audio arrives | Mixer: a bus with only the preacher's mic (pre-fader), see [Audio](AUDIO.md). The meter is green while speaking and never shows "CLIPPING" |

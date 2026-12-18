@@ -24,7 +24,7 @@ Windows zeigt beim ersten Start vermutlich die Warnung **„Der Computer wurde d
 (SmartScreen). Grund: Das Programm ist nicht kostenpflichtig signiert. So geht es weiter:
 **Weitere Informationen → Trotzdem ausführen**.
 
-**Portabel:** ZIP entpacken, zum Beispiel auf einen USB-Stick. Dann `Bibelstellen-OpenLP.exe` starten.
+**Portabel:** ZIP entpacken, zum Beispiel auf einen USB-Stick. Dann `Berea.exe` starten.
 Einstellungen und Sprachmodell liegen im Ordner `daten` daneben. Die Datei `portable.txt` nicht löschen.
 
 **X32 über USB (X-USB):** Für mehr als 2 Kanäle in den Einstellungen den Eingang mit
@@ -43,7 +43,7 @@ Einstellungen und Sprachmodell liegen im Ordner `daten` daneben. Die Datei `port
 ## Linux
 
 ```bash
-tar xzf Bibelstellen-OpenLP-*-linux-x64.tar.gz
+tar xzf Berea-*-linux-x64.tar.gz
 ```
 
 ```bash
@@ -51,10 +51,10 @@ sudo apt install libportaudio2 libxcb-cursor0
 ```
 
 ```bash
-./Bibelstellen-OpenLP/Bibelstellen-OpenLP
+./Berea/Berea
 ```
 
-Mit `./Bibelstellen-OpenLP/menueintrag-anlegen.sh` erscheint das Programm im Anwendungsmenü.
+Mit `./Berea/menueintrag-anlegen.sh` erscheint das Programm im Anwendungsmenü.
 Die Linux-Version ist immer portabel, Einstellungen liegen also im Ordner `daten`.
 
 ## Erster Start: Sprachmodell
@@ -82,7 +82,7 @@ Unter Windows und macOS schreibt das Programm Meldungen in `protokoll.txt` im Da
 Ob alle Bestandteile funktionieren, prüft der Selbsttest. Auf der Kommandozeile:
 
 ```bash
-Bibelstellen-OpenLP --selbsttest bericht.txt
+Berea --selbsttest bericht.txt
 ```
 
 Die Datei `bericht.txt` könnt ihr uns schicken.

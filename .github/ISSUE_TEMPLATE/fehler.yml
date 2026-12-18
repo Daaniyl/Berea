@@ -32,5 +32,5 @@ body:
     id: bericht
     attributes:
       label: Selbsttest-Bericht / self-test report
-      description: "Inhalt von bericht.txt (Bibelstellen-OpenLP --selbsttest bericht.txt)"
+      description: "Inhalt von bericht.txt (Berea --selbsttest bericht.txt)"
       render: text

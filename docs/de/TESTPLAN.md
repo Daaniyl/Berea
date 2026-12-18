@@ -10,7 +10,7 @@ noch verbessert werden muss. Rechnet mit **drei Schritten über zwei bis drei Wo
 | ✔ | Prüfung | Wie |
 |---|---|---|
 | ☐ | Programm startet | Installer oder portable Version, siehe [Installation](INSTALLATION.md) |
-| ☐ | Selbsttest | `Bibelstellen-OpenLP --selbsttest bericht.txt` → letzte Zeile „ERGEBNIS: OK“ |
+| ☐ | Selbsttest | `Berea --selbsttest bericht.txt` → letzte Zeile „ERGEBNIS: OK“ |
 | ☐ | OpenLP verbunden | Einstellungen → OpenLP → **Verbindung testen** → „66 von 66 Büchern“ (oder 27 bei NT) |
 | ☐ | Richtige Bibel | Die Bibel, die ihr im Gottesdienst zeigt |
 | ☐ | Ton kommt an | Mischpult: eigener Bus nur mit dem Predigermikro (pre-fader), siehe [Audio](AUDIO.md). Beim Sprechen zeigt der Pegel grün, nie „ÜBERSTEUERT“ |

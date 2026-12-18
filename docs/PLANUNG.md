@@ -1,7 +1,7 @@
 # Planung: Automatische Bibelstellen-Erkennung für OpenLP
 
 > Status: **Phase 0 abgeschlossen** – Ergebnisse: [PHASE0-ERGEBNISSE.md](PHASE0-ERGEBNISSE.md). Offene Fragen stehen am Ende.
-> Arbeitstitel der Anwendung: **„VersHörer“** (Name noch offen, siehe Fragen).
+> Name der Anwendung: **Berea** (nach Apostelgeschichte 17,11).
 
 ## 1. Ziel
 
@@ -150,7 +150,7 @@ nicht die Summe mit Musik, Hall und Gemeindegesang.
 | 3 – OpenLP ✅ | API-Client, Anmeldung, Bibelauswahl, Buchnamen und Trennzeichen lernen, Prüfung jeder Stelle, Modi Prüfen/Live (Ablauf nur experimentell) – 235 Tests ([Anleitung](de/OPENLP.md)) | Stellen erscheinen in OpenLP |
 | 4 – Oberfläche ✅ | Hauptfenster, Einstellungen, Pegel, Tastenkürzel (F9, Esc), Testmodus, DE/EN, portable Einstellungen – 245 Tests ([Bedienung](de/BEDIENUNG.md)) | Bedienbare Anwendung |
 | 5 – Pakete ✅ | GitHub Actions: Windows-Installer + portable ZIP, macOS-DMG (Apple-Chip und Intel), Linux portabel; Selbsttest jedes Pakets ([Installation](de/INSTALLATION.md)) | Download-fertige Releases |
-| 6 – Doku & Test ⏳ | Beta 0.9: Testplan, CSV-Export zur Auswertung, Fehler-Vorlagen auf GitHub, weitere Formulierungen (Psalm mit Ordnungszahl) – 266 Tests. Lizenz: GPL-3.0. **Offen:** Test in eurer Gemeinde, Name, Fehlerbehebung | Version 1.0 |
+| 6 – Doku & Test ⏳ | Beta 0.9: Testplan, CSV-Export zur Auswertung, Fehler-Vorlagen auf GitHub, weitere Formulierungen (Psalm mit Ordnungszahl) – 266 Tests. Lizenz: GPL-3.0, Name: Berea. **Offen:** Test in eurer Gemeinde, neues Icon, Fehlerbehebung | Version 1.0 |
 
 Die Anleitung (`docs/de/`, `docs/en/`) wird ab Phase 1 laufend mitgeführt.
 Commits erfolgen auf Deutsch.
@@ -177,7 +177,7 @@ Commits erfolgen auf Deutsch.
 
 ## 8. Offene Fragen
 
-1. **Name** der Anwendung? (Vorschläge: *VersHörer*, *Kanzelhelfer*, *VerseFinder*, *Bibelstellen-Assistent*)
+1. ~~**Name** der Anwendung?~~ ✅ **Berea**
 2. ~~**Lizenz:** GPL-3.0 einverstanden?~~ ✅ Ja, GPL-3.0 oder neuer.
 3. Welches **Betriebssystem** und welche **OpenLP-Version** nutzt ihr? Läuft die Anwendung auf
    demselben PC wie OpenLP?

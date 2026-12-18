@@ -1,18 +1,18 @@
 ﻿; Windows-Installer (Inno Setup 6). Wird in der CI aufgerufen:
-;   iscc /DAppVersion=0.5.0 /DSourceDir=..\..\dist\Bibelstellen-OpenLP /DOutputDir=..\..\dist\pakete installer.iss
+;   iscc /DAppVersion=0.5.0 /DSourceDir=..\..\dist\Berea /DOutputDir=..\..\dist\pakete installer.iss
 ; Installiert ohne Administratorrechte in den Benutzerordner (kann im Dialog geändert werden).
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
 #ifndef SourceDir
-  #define SourceDir "..\..\dist\Bibelstellen-OpenLP"
+  #define SourceDir "..\..\dist\Berea"
 #endif
 #ifndef OutputDir
   #define OutputDir "..\..\dist\pakete"
 #endif
-#define AppName "Bibelstellen für OpenLP"
-#define AppFile "Bibelstellen-OpenLP"
+#define AppName "Berea"
+#define AppFile "Berea"
 
 [Setup]
 AppId={{6A8F3C52-1D4B-4E2A-9C7E-3B5D1F0A2E91}

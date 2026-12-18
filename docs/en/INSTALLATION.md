@@ -23,7 +23,7 @@ On weaker computers choose the `small` model in the settings.
 Windows probably shows **"Windows protected your PC"** (SmartScreen) the first time, because the program
 is not commercially signed. Click **More info → Run anyway**.
 
-**Portable:** unzip, for example to a USB stick, and start `Bibelstellen-OpenLP.exe`. Settings and the speech
+**Portable:** unzip, for example to a USB stick, and start `Berea.exe`. Settings and the speech
 model are kept in the `daten` folder next to it. Do not delete `portable.txt`.
 
 **X32 via USB (X-USB):** for more than 2 channels choose the input with "WASAPI" or "WDM-KS" in its name.
@@ -40,7 +40,7 @@ See [Audio](AUDIO.md).
 ## Linux
 
 ```bash
-tar xzf Bibelstellen-OpenLP-*-linux-x64.tar.gz
+tar xzf Berea-*-linux-x64.tar.gz
 ```
 
 ```bash
@@ -48,10 +48,10 @@ sudo apt install libportaudio2 libxcb-cursor0
 ```
 
 ```bash
-./Bibelstellen-OpenLP/Bibelstellen-OpenLP
+./Berea/Berea
 ```
 
-`./Bibelstellen-OpenLP/menueintrag-anlegen.sh` adds it to the application menu. The Linux version is always portable.
+`./Berea/menueintrag-anlegen.sh` adds it to the application menu. The Linux version is always portable.
 
 ## First start: speech model
 
@@ -73,7 +73,7 @@ On Windows and macOS the program writes messages to `protokoll.txt` in its data 
 The self-test checks all parts and writes a report you can send to us:
 
 ```bash
-Bibelstellen-OpenLP --selbsttest report.txt
+Berea --selbsttest report.txt
 ```
 
 ## Building it yourself

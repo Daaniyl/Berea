@@ -3,12 +3,13 @@
 # Creates an entry in the application menu for the current user.
 DIR="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$HOME/.local/share/applications"
-cat > "$HOME/.local/share/applications/bibelstellen-openlp.desktop" <<EOT
+cat > "$HOME/.local/share/applications/berea.desktop" <<EOT
 [Desktop Entry]
 Type=Application
-Name=Bibelstellen für OpenLP
+Name=Berea
+GenericName=Bibelstellen für OpenLP
 Comment=Erkennt Bibelstellen in der Predigt und zeigt sie in OpenLP
-Exec="$DIR/Bibelstellen-OpenLP"
+Exec="$DIR/Berea"
 Icon=$DIR/icon.png
 Terminal=false
 Categories=AudioVideo;Office;
