@@ -19,9 +19,10 @@ noch verbessert werden muss. Rechnet mit **drei Schritten über zwei bis drei Wo
 
 ## Schritt 2 – Mitlaufen lassen, nur „Prüfen“ (1–2 Gottesdienste)
 
-- Modus **Prüfen – ich entscheide**. Nichts geht automatisch auf die Leinwand.
+- Modus **Prüfen**. Nichts geht automatisch auf die Leinwand.
 - Die Person an OpenLP arbeitet **wie bisher** und schaut nebenbei, ob das Programm die Stelle früher findet.
-  Mit **F9** oder Doppelklick kann sie eine Stelle übernehmen.
+  Mit **F9** übernimmt sie die Stelle unter „Bereit“, mit Doppelklick eine andere aus der Liste.
+  Falsch erkannte Stellen mit **Verwerfen** streichen.
 - Nach dem Gottesdienst: **Datei → Liste speichern (CSV)**. In der Tabelle die Spalte „Richtig?“ ausfüllen
   und notieren, **welche genannten Stellen fehlen**.
 
@@ -34,7 +35,7 @@ Fragen, die wir beantworten wollen:
 
 ## Schritt 3 – „Direkt live“ ausprobieren (wenn Schritt 2 überzeugt)
 
-- Modus **Direkt live – automatisch**. Die Person an OpenLP bleibt am Platz und hat den Finger auf **Esc**
+- Modus **Direkt live**. Die Person an OpenLP bleibt am Platz und hat den Finger auf **Esc**
   (Automatik aus).
 - Gut für den Anfang: einen Prediger fragen, der Stellen deutlich nennt.
 - Danach wieder die Liste speichern und dieselben Fragen beantworten, dazu:

@@ -19,9 +19,10 @@ Plan for **three steps over two to three weeks**.
 
 ## Step 2 – run alongside, "Check" mode only (1–2 services)
 
-- Mode **Check – I decide**. Nothing goes on the screen automatically.
+- Mode **Check**. Nothing goes on the screen automatically.
 - The OpenLP operator works **as usual** and watches whether the program finds the reference sooner.
-  They can take over a reference with **F9** or a double-click.
+  **F9** takes over the reference under "Ready", a double-click another one from the list.
+  Drop wrong detections with **Dismiss**.
 - After the service: **File → Save list (CSV)**. Fill in the column "Richtig?" (correct?) and note which
   references were said but **not detected**.
 
@@ -34,7 +35,7 @@ Questions to answer:
 
 ## Step 3 – try "Direct live" (if step 2 is convincing)
 
-- Mode **Direct live – automatic**. The operator stays at the desk with a finger on **Esc** (stop automatic).
+- Mode **Direct live**. The operator stays at the desk with a finger on **Esc** (automatic off).
 - Start with a preacher who says references clearly.
 - Save the list again and answer the same questions, plus:
   5. Did anything wrong or distracting go on the screen?

@@ -28,8 +28,20 @@ def _checks(model: str | None):
         from PySide6 import __version__
         from PySide6.QtWidgets import QApplication
         app = QApplication.instance() or QApplication([])
-        from .window import MainWindow  # noqa: F401 – imports every interface module
-        return f"PySide6 {__version__}, Plattform {app.platformName()}"
+        from .. import config
+        from . import theme
+        from .engine import Engine
+        from .window import MainWindow
+        win = MainWindow(config.Settings(), Engine(), save_settings=False, devices=[])
+        for name in ("dunkel", "hell"):              # build and draw the window in both looks
+            theme.apply(app, name)
+            win.theme_changed()
+            assert not win.grab().isNull()
+        win.engine.shutdown()
+        win.close()
+        win.deleteLater()
+        app.processEvents()
+        return f"PySide6 {__version__}, Plattform {app.platformName()}, Fenster hell und dunkel"
 
     def audio_devices():
         from ..audio import list_input_devices
