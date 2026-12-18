@@ -99,10 +99,10 @@ laufen (entlastet den Präsentations-PC).
 ### Projektstruktur
 
 ```
-src/vershoerer/
+src/bibleref/   (interner Paketname, unabhängig vom späteren Produktnamen)
   audio/        Geräteliste, Aufnahme, Kanalwahl, Pegel, VAD
   stt/          Spracherkennung (Schnittstelle + faster-whisper)
-  detection/    Zahlwörter, Bücherliste (de/en), Parser, Kontext, Prüfung
+  books.py, numbers_de.py, reference.py, detector.py   ✅ Erkennung (Phase 1)
   openlp/       API-Client, Verbindung, Modi-Logik
   ui/           Hauptfenster, Einstellungen, Übersetzungen
   config/       Einstellungen (normal / portabel)
@@ -145,7 +145,7 @@ nicht die Summe mit Musik, Hall und Gemeindegesang.
 | Phase | Inhalt | Ergebnis |
 |---|---|---|
 | 0 – Machbarkeit ✅ | OpenLP-API getestet; Whisper mit Testaufnahme getestet; Prüfwerkzeuge in `werkzeuge/` | Bestätigte Technik |
-| 1 – Erkennung | Bücherliste, Zahlwörter, Parser, Kontext – mit umfangreichen Tests | Erkennung ohne Audio testbar |
+| 1 – Erkennung ✅ | Bücherliste, Zahlwörter, Parser, Kontext – 179 automatische Tests ([Details](de/ERKENNUNG.md)) | Erkennung ohne Audio testbar |
 | 2 – Audio & Sprache | Geräteauswahl, Aufnahme, VAD, Whisper-Anbindung; Testmodus mit Audiodatei | Live-Transkript |
 | 3 – OpenLP | API-Client, Verbindungstest, Bibelauswahl, Modi Prüfen/Ablauf/Live | Stellen erscheinen in OpenLP |
 | 4 – Oberfläche | Hauptfenster, Einstellungen, Tastenkürzel, DE/EN | Bedienbare Anwendung |

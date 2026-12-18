@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bibleref"
+version = "0.1.0"
+description = "Erkennt gesprochene Bibelstellen in Predigten und übergibt sie an OpenLP / Detects spoken Bible references in sermons and sends them to OpenLP"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Lizenz noch offen / license to be decided" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+bibleref-test = "bibleref.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bibleref"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

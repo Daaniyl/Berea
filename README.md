@@ -1,1 +1,77 @@
-# OpenLP_speech-to-text
+# OpenLP Speech-to-Text – Bibelstellen-Erkennung für OpenLP
+
+*[English version below](#english)*
+
+> **Status: in Entwicklung** – Phase 1 von 6 (Erkennung der Bibelstellen) ist fertig.
+> Eine installierbare Anwendung gibt es noch nicht. Fortschritt: [docs/PLANUNG.md](docs/PLANUNG.md)
+
+## Worum geht es?
+
+Viele Prediger schicken ihr Skript nicht vorab. Das Technik-Team muss dann während der Predigt
+die genannten Bibelstellen in OpenLP suchen – das dauert oft zu lange.
+
+Diese Anwendung hört über das Mischpult mit (z. B. Behringer X32 per Line-In), wandelt die Predigt
+**offline auf dem eigenen Rechner** in Text um, erkennt darin Bibelstellen und gibt sie an OpenLP weiter:
+zur **Prüfung** durch den Techniker oder **direkt live**.
+
+- Läuft auf Windows, macOS und Linux – überall, wo OpenLP läuft
+- Keine Cloud, keine Kosten, keine Audiospeicherung (Datenschutz)
+- Für alle Gemeinden frei verfügbar
+
+## Was die Erkennung schon kann
+
+Sie versteht, wie Prediger Stellen tatsächlich aussprechen:
+
+| Gesagt | Erkannt | An OpenLP |
+|---|---|---|
+| „Johannes Kapitel 3, Vers 16“ | Joh 3,16 | `Johannes 3:16` |
+| „im Römerbrief, Kapitel 8, die Verse 28 bis 30“ | Röm 8,28–30 | `Römer 8:28-30` |
+| „im ersten Korintherbrief, Kapitel 13“ … „und in Vers 7“ | 1Kor 13 … 1Kor 13,7 | `1. Korinther 13:7` |
+| „Kapitel 13 im ersten Korintherbrief, Vers 4“ | 1Kor 13,4 | `1. Korinther 13:4` |
+| „im ersten Buch Mose, Kapitel 1, Vers 1“ | 1Mo 1,1 | `1. Mose 1:1` |
+| „Johannes 3 ab Vers 16“ | Joh 3,16ff | `Johannes 3:16-` |
+| „Psalm 23“ | Ps 23 | `Psalm 23` |
+| „Philippa 4, 13“ (Fehler der Spracherkennung) | Phil 4,13 | `Philipper 4:13` |
+
+Nicht erkannt werden absichtlich Sätze wie „Wie Johannes sagte …“, „Markus hat 2 Kinder“ oder
+„Johannes kam 15 Minuten später“. Jede Erkennung hat einen **Sicherheitswert**; im Modus „Direkt live“
+werden nur sehr sichere Stellen automatisch gezeigt.
+
+Mehr dazu: [docs/de/ERKENNUNG.md](docs/de/ERKENNUNG.md)
+
+## Ausprobieren (für Technik-Interessierte)
+
+Voraussetzung: Python 3.10 oder neuer.
+
+```
+python -m pip install -e .
+python -m bibleref "Wir lesen heute aus dem Römerbrief, Kapitel 8, die Verse 28 bis 30"
+```
+
+Prüfwerkzeuge für eure OpenLP-Installation und eure Audiotechnik: [werkzeuge/LIESMICH.md](werkzeuge/LIESMICH.md)
+
+## Dokumentation
+
+- [Planung](docs/PLANUNG.md) · [Ergebnisse Phase 0](docs/PHASE0-ERGEBNISSE.md) · [Bibelstellen-Erkennung](docs/de/ERKENNUNG.md)
+
+---
+
+## English
+
+**Bible reference detection for OpenLP.** Many preachers do not send their notes in advance, so the
+media team has to look up every Bible reference in OpenLP during the sermon. This application listens
+to the sermon through the mixing desk, transcribes it **offline on your own computer**, detects Bible
+references and hands them to OpenLP – either as suggestions for the operator to confirm or directly live.
+
+> **Status: in development** – phase 1 of 6 (reference detection) is done. No installable app yet.
+
+- Runs on Windows, macOS and Linux – wherever OpenLP runs
+- No cloud, no costs, no audio is stored
+- Free for every church to use
+
+**Languages:** the detection currently understands **German** sermons (book names, spoken numbers,
+"Kapitel"/"Vers"). The design allows adding further languages (English is planned).
+
+**Try it:** `python -m pip install -e .` then `python -m bibleref "Römer 8, Verse 28 bis 30"`.
+
+Details: [docs/en/RECOGNITION.md](docs/en/RECOGNITION.md) · Test tools: [werkzeuge/LIESMICH.md](werkzeuge/LIESMICH.md)

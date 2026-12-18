@@ -18,20 +18,19 @@ Aufruf (Beispiele):
 
 Beim ersten Start wird das Modell aus dem Internet geladen (small ≈ 0,5 GB).
 
-Ausgabe: Text mit Zeitangaben, Geschwindigkeit, und alle Stellen, an denen
-ein Bibelbuch genannt wird. Ergebnis zusätzlich in „sprache_bericht.json“.
+Ausgabe: Text mit Zeitangaben, Geschwindigkeit und die erkannten Bibelstellen
+(mit derselben Erkennung wie die spätere Anwendung). Ergebnis zusätzlich in „sprache_bericht.json“.
 Es wird KEINE Aufnahme gespeichert, außer mit --speichern.
 """
 
 import argparse
 import json
-import re
 import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from buecher import BUECHER  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from bibleref import Detector  # noqa: E402
 
 ABTASTRATE = 16000
 
@@ -81,18 +80,9 @@ def aufnehmen(sekunden, geraet, kanal):
     return mono
 
 
-def buch_muster():
-    """Regulärer Ausdruck, der Buchnamen (auch gesprochen: „erster Korinther“) findet."""
-    namen = set()
-    for _osis, _k, kandidaten in BUECHER:
-        for k in kandidaten:
-            k = re.sub(r"^[123]\.?\s*", "", k)
-            if len(k) >= 4:
-                namen.add(re.escape(k))
-    return re.compile(r"\b(" + "|".join(sorted(namen, key=len, reverse=True)) + r")\w*", re.IGNORECASE)
-
-
 def main():
+    if hasattr(sys.stdout, "reconfigure"):  # Windows-Konsole: Umlaute/Pfeile sicher ausgeben
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser(description="Testet die Offline-Spracherkennung mit einer Predigt.")
     p.add_argument("datei", nargs="?", help="Audiodatei (mp3, wav, m4a, …)")
     p.add_argument("--geraete", action="store_true", help="Audioeingänge auflisten und beenden")
@@ -144,15 +134,19 @@ def main():
         audio, language=a.sprache, vad_filter=True, beam_size=5,
         initial_prompt=None if a.ohne_vorgabe else VORGABE,
     )
-    muster = buch_muster()
+    erkennung = Detector()
     zeilen, treffer = [], []
     for s in segmente:
         text = s.text.strip()
-        markiert = muster.sub(lambda m: f"»{m.group(0)}«", text)
-        print(f"[{int(s.start // 60):02}:{s.start % 60:04.1f}] {markiert}")
+        print(f"[{int(s.start // 60):02}:{s.start % 60:04.1f}] {text}")
         zeilen.append({"start": round(s.start, 1), "ende": round(s.end, 1), "text": text})
-        if muster.search(text):
-            treffer.append({"zeit": round(s.start, 1), "text": text})
+        for d in erkennung.feed(text, s.start):
+            art = "direkt" if d.kind == "direct" else "Kontext"
+            print(f"        ➜ {d.reference.display():16} OpenLP: {d.reference.to_openlp():26} "
+                  f"Sicherheit {d.confidence:.2f} [{art}]")
+            treffer.append({"zeit": round(s.start, 1), "stelle": d.reference.display(),
+                            "openlp": d.reference.to_openlp(), "sicherheit": d.confidence, "art": d.kind,
+                            "text": text})
     rechenzeit = time.time() - t0
     faktor = rechenzeit / dauer if dauer else 0
 
@@ -160,9 +154,9 @@ def main():
     print(f"Modell: {a.modell}   Ladezeit: {ladezeit:.1f} s   Audio: {dauer:.0f} s   Rechenzeit: {rechenzeit:.1f} s")
     print(f"Echtzeitfaktor: {faktor:.2f}  " + ("✓ schnell genug für live" if faktor < 0.5 else
           "~ knapp – evtl. kleineres Modell" if faktor < 1 else "✗ zu langsam für live – kleineres Modell wählen"))
-    print(f"Sätze mit Bibelbuch-Namen: {len(treffer)}")
+    print(f"Erkannte Bibelstellen: {len(treffer)}")
     for t in treffer:
-        print(f"  [{int(t['zeit'] // 60):02}:{t['zeit'] % 60:04.1f}] {t['text']}")
+        print(f"  [{int(t['zeit'] // 60):02}:{t['zeit'] % 60:04.1f}] {t['stelle']:16} ({t['sicherheit']:.2f})")
 
     Path(a.bericht).write_text(json.dumps({
         "modell": a.modell, "sprache": a.sprache, "audio_sekunden": round(dauer, 1),

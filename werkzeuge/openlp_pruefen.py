@@ -138,6 +138,8 @@ BEISPIELE = [
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):  # Windows-Konsole: Umlaute/Pfeile sicher ausgeben
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser(description="Prüft die OpenLP-Schnittstelle für die Bibelstellen-Erkennung.")
     p.add_argument("--host", default="127.0.0.1", help="Rechner, auf dem OpenLP läuft (Standard: dieser Rechner)")
     p.add_argument("--port", type=int, default=4316, help="Port der OpenLP-Schnittstelle (Standard: 4316)")
