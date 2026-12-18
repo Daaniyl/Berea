@@ -28,6 +28,20 @@ nicht vorab schicken.
 | Sprache der Oberfläche | Deutsch und Englisch |
 | Datenschutz | Alles läuft lokal, **keine Audioaufnahme wird gespeichert** (außer ausdrücklich für Tests aktiviert), keine Cloud |
 
+### Als Nächstes (nach dem ersten Test im Gottesdienst)
+
+- **Bibel-Anzeige und Bibelwechsel:** Die gewählte Übersetzung steht oben im OpenLP-Feld
+  („● OpenLP · Luther 2017“). Berea prüft alle paar Sekunden, ob in OpenLP eine andere Bibel gewählt
+  wurde, lernt sie dann automatisch neu kennen und zeigt sie an.
+- **Predigt-Notizen (Stufe 1, ohne KI):** Knopf „Predigt-Notizen speichern“. Er erzeugt eine Textdatei
+  mit allen gezeigten Bibelstellen samt Uhrzeit und der ganzen Mitschrift. Optional mit YouTube-Kapiteln
+  („12:34 Johannes 3,16“), wenn die Startzeit des Streams bekannt ist.
+- **Zusammenfassung für YouTube (Stufe 2, mit KI):** Aus der Mitschrift entsteht ein Entwurf mit 3–5
+  Sätzen. Wahlweise **lokal** (z. B. Ollama, kostenlos, Daten bleiben im Haus, braucht einen kräftigen PC)
+  oder über einen **Online-Dienst** (bessere Qualität, wenige Cent pro Predigt, braucht Internet und einen
+  API-Schlüssel). Der Entwurf wird immer in einem Fenster zum Bearbeiten angezeigt und vor dem Veröffentlichen
+  von einem Menschen gegengelesen.
+
 ### Später (Ideen)
 
 - Protokoll/Export aller Stellen einer Predigt (z. B. für Website, Predigtnotizen)
