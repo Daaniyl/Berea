@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bibleref"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Erkennt gesprochene Bibelstellen in Predigten und übergibt sie an OpenLP / Detects spoken Bible references in sermons and sends them to OpenLP"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,6 +21,9 @@ bibleref-test = "bibleref.__main__:main"
 
 [project.gui-scripts]
 bibleref = "bibleref.gui:main"
+
+[tool.hatch.version]
+path = "src/bibleref/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bibleref"]

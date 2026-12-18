@@ -2,7 +2,7 @@
 
 *[English version below](#english)*
 
-> **Status: in Entwicklung** – Phase 4 von 6 ist fertig: Die Anwendung hat eine Oberfläche und funktioniert mit OpenLP. Es fehlen noch Installationspakete (Phase 5).
+> **Status: in Entwicklung** – Phase 5 von 6 ist fertig: Es gibt Installer und portable Versionen für Windows, macOS und Linux ([Installation](docs/de/INSTALLATION.md)). Als Nächstes folgen der Test in einer Gemeinde und Version 1.0.
 > Eine installierbare Anwendung gibt es noch nicht. Fortschritt: [docs/PLANUNG.md](docs/PLANUNG.md)
 
 ## Worum geht es?
@@ -40,6 +40,11 @@ Nicht erkannt werden absichtlich Sätze wie „Wie Johannes sagte …“, „Mar
 werden nur sehr sichere Stellen automatisch gezeigt.
 
 Mehr dazu: [docs/de/ERKENNUNG.md](docs/de/ERKENNUNG.md)
+
+## Herunterladen
+
+Installer und portable Versionen: [Installation](docs/de/INSTALLATION.md).
+Bis zur ersten offiziellen Version gibt es Testpakete unter *Actions → Pakete*.
 
 ## Ausprobieren (für Technik-Interessierte)
 
@@ -82,7 +87,7 @@ Prüfwerkzeuge für eure OpenLP-Installation und eure Audiotechnik: [werkzeuge/L
 
 ## Dokumentation
 
-- [Bedienung](docs/de/BEDIENUNG.md) · [Planung](docs/PLANUNG.md) · [Ergebnisse Phase 0](docs/PHASE0-ERGEBNISSE.md) · [Bibelstellen-Erkennung](docs/de/ERKENNUNG.md) · [Audio & Spracherkennung](docs/de/AUDIO.md) · [OpenLP-Anbindung](docs/de/OPENLP.md)
+- [Installation](docs/de/INSTALLATION.md) · [Bedienung](docs/de/BEDIENUNG.md) · [Planung](docs/PLANUNG.md) · [Ergebnisse Phase 0](docs/PHASE0-ERGEBNISSE.md) · [Bibelstellen-Erkennung](docs/de/ERKENNUNG.md) · [Audio & Spracherkennung](docs/de/AUDIO.md) · [OpenLP-Anbindung](docs/de/OPENLP.md)
 
 ---
 
@@ -93,7 +98,7 @@ media team has to look up every Bible reference in OpenLP during the sermon. Thi
 to the sermon through the mixing desk, transcribes it **offline on your own computer**, detects Bible
 references and hands them to OpenLP – either as suggestions for the operator to confirm or directly live.
 
-> **Status: in development** – phase 4 of 6 is done: the application has a graphical interface (German/English) and works with OpenLP. Installers follow in phase 5.
+> **Status: in development** – phase 5 of 6 is done: installers and portable versions for Windows, macOS and Linux ([installation](docs/en/INSTALLATION.md)).
 
 - Runs on Windows, macOS and Linux – wherever OpenLP runs
 - No cloud, no costs, no audio is stored

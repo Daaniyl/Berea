@@ -4,3 +4,6 @@ __pycache__/
 *.wav
 *.mp3
 .venv/
+build/
+dist/
+packaging/windows/version.txt

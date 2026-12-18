@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QFrame
                                QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
                                QStatusBar, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
+from .. import __version__ as VERSION
 from .. import config
 from ..presenter import INVALID, IN_SERVICE, LIVE, MISSING_BOOK, NEW, REPLACED, SHOWN, Suggestion
 from .engine import DETECTED, Engine
@@ -17,7 +18,7 @@ from .settings_dialog import SettingsDialog
 from .texts import tr, tr_status
 from .widgets import LevelMeter
 
-VERSION = "0.4.0"
+
 COLS = ("col_no", "col_time", "col_ref", "col_conf", "col_status", "col_text")
 GREY = {INVALID, MISSING_BOOK, REPLACED}
 
