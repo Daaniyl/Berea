@@ -26,9 +26,19 @@ RATE = 16000
 rng = np.random.default_rng(2)
 
 
+_windows = []
+
+
 @pytest.fixture(scope="module")
 def app():
-    return QApplication.instance() or QApplication([])
+    a = QApplication.instance() or QApplication([])
+    yield a
+    for w in _windows:                    # stop all worker threads before Qt objects go away
+        w.engine.shutdown()
+        w.close()
+        w.deleteLater()
+    _windows.clear()
+    a.processEvents()
 
 
 def audio(n_sentences):
@@ -69,7 +79,9 @@ def make_window(app, fake, mode="live", sentences=SENTENCES, port=None):
                     transcriber_factory=lambda s: FakeTranscriber(sentences),
                     client_factory=lambda s: OpenLPClient(s.openlp_host, s.openlp_port, timeout=1),
                     vad=energy_vad)
-    return MainWindow(settings, engine, save_settings=False, devices=[])
+    win = MainWindow(settings, engine, save_settings=False, devices=[])
+    _windows.append(win)
+    return win
 
 
 def test_live_mode_end_to_end(app):
@@ -168,6 +180,7 @@ def test_settings_dialog(app):
         assert (r.device, r.device_name, r.channel, r.bible, r.model) == (1, "Line-In", 0, "Elberfelder", "small")
         dlg.port_box.setValue(1)
         assert not dlg.test_connection() and "Keine Verbindung" in dlg.conn_label.text()
+        dlg.deleteLater()
 
 
 def test_service_mode_only_when_allowed(app):

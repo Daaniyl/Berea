@@ -84,6 +84,7 @@ class Engine(QObject):
         self._local: dict[int, Suggestion] = {}
         self._paused = False
         self._starter: threading.Thread | None = None
+        self._closed = False                 # after shutdown(): worker threads must not touch Qt any more
 
     # ------------------------------------------------------------------ control (GUI thread)
 
@@ -105,10 +106,19 @@ class Engine(QObject):
 
     def shutdown(self, timeout: float = 5.0) -> None:
         self.stop()
-        if self.pipeline:
-            self.pipeline.join(timeout)
+        pipe = self.pipeline
+        if pipe:
+            pipe.join(timeout)
         if self.presenter:
             self.presenter.stop()
+        self._closed = True
+
+    def _safe(self, signal):
+        """Emit from a worker thread only while the engine is alive (avoids crashes at exit)."""
+        def emit(*args):
+            if not self._closed:
+                signal.emit(*args)
+        return emit
 
     def reconnect(self) -> None:
         threading.Thread(target=self._connect, name="openlp-connect", daemon=True).start()
@@ -159,7 +169,7 @@ class Engine(QObject):
             self.warning.emit(f"{tr('st_openlp_failed')} {e}")
             return False
         presenter = Presenter(client, setup, s.mode,
-                              PresenterCallbacks(self.suggestion.emit, self.warning.emit),
+                              PresenterCallbacks(self._safe(self.suggestion), self._safe(self.warning)),
                               threshold=s.threshold, lock_seconds=s.lock_seconds,
                               protect_other_items=s.protect_other_items)
         presenter.auto_paused = self._paused
@@ -204,19 +214,23 @@ class Engine(QObject):
         vad = self.vad or best_vad()[0]
         self._delays: list[float] = []
         self.pipeline = Pipeline(source, self._transcriber, Segmenter(vad), Detector(),
-                                 Callbacks(level=self.level.emit, transcript=self._on_transcript,
-                                           detection=self._on_detection, warning=self.warning.emit,
+                                 Callbacks(level=self._safe(self.level), transcript=self._on_transcript,
+                                           detection=self._on_detection, warning=self._safe(self.warning),
                                            finished=self._on_finished))
         self.pipeline.start()
         self.status.emit(tr("st_listening", device=getattr(source, "name", "Audio")))
 
     def _on_transcript(self, t) -> None:
+        if self._closed:
+            return
         self.transcript.emit(t)
         if self.pipeline and self.pipeline.stats.delays:
             d = self.pipeline.stats.delays[-10:]
             self.delay.emit(sum(d) / len(d))
 
     def _on_detection(self, d: Detection) -> None:
+        if self._closed:
+            return
         if self.presenter:
             self.presenter.submit(d)
         else:
@@ -227,6 +241,8 @@ class Engine(QObject):
     def _on_finished(self) -> None:
         self.pipeline = None
         self.running = False
+        if self._closed:
+            return
         self.status.emit(tr("st_stopped"))
         self.running_changed.emit(False)
 
