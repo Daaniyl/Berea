@@ -35,6 +35,8 @@ The application checks the connection and logs in. Then it **learns the bible**:
 - **Book names:** OpenLP only understands the book names stored in each bible, for example "John",
   "Johannes" or "Joh". The application tries all 66 books to find, for each one, a spelling that
   selects **exactly one** book. This stops "Phil" from also matching Philemon, for example.
+  A German bible text stored with **English book names** ("John", "1 Kings", "Song of Solomon")
+  works the same way: the preacher says "Johannes 3,16", Berea sends "John 3:16" to OpenLP.
 - **Separators:** the default is "John 3:16-18,20". Custom separators set in OpenLP
   (*Settings → Bibles*) are detected automatically.
 
