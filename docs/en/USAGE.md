@@ -4,18 +4,24 @@
 
 ![Main window](../bilder/main-window.png)
 
-*(Screenshot with the German interface. Switch to English under Settings → Behaviour → Interface language.)*
+![Main window in dark mode](../bilder/main-window-dark.png)
+
+*(Switch the language under Settings → Behaviour → Interface language.)*
 
 ## Starting
 
-Until ready-made installers exist (phase 5), install and start it like this:
+See [Installation](INSTALLATION.md). Then start **Berea** from the Start menu, the Applications folder or the
+unpacked folder.
 
-```
-python -m pip install -e ".[live,gui]"
-python -m bibleref.gui
-```
+## The window at a glance
 
-After installation the command `bibleref` also starts it.
+| Area | Contents |
+|---|---|
+| **Top** | **Start/Stop**, switch **Check / Direct live**, **Automatic off** (emergency stop), level, OpenLP connection (green or red dot), **Light/Dark**, ⚙ settings |
+| **Left** | List of detected references (newest first) and below it the **transcript**. Detected references are marked in gold in the transcript |
+| **Right, top – On screen now** | What Berea has put live in OpenLP, with a green frame |
+| **Right – Ready** | The next detected reference with its verse text (dashed gold). Below: **Show live (F9)** and **Dismiss** |
+| **Bottom** | Audio input, delay, bible in OpenLP, **Reconnect OpenLP** |
 
 ## First setup
 
@@ -34,41 +40,54 @@ The speech models are stored there too.
 
 ## During the service
 
-1. Start OpenLP, then this application.
-2. Click **Start**. The first time, the speech model is downloaded (about 1.6 GB). After that,
-   starting takes a few seconds.
-3. The **level** meter should move in the green range while the preacher speaks. "CLIPPING" means
-   turn it down on the mixer.
-4. Detected references appear large at the top and in the list, newest first.
+1. Start OpenLP, then Berea.
+2. Click **Start** (the button turns red and reads **Stop**). The first time, the speech model is downloaded
+   (about 1.6 GB). After that, starting takes a few seconds.
+3. The **level** meter at the top right should move in the green range while the preacher speaks. If it turns
+   red and shows "CLIPPING", turn it down on the mixer.
+4. Detected references appear in the list and on the right under **Ready**.
 
 ### Modes
 
 | Mode | Behaviour |
 |---|---|
-| **Check – I decide** | Nothing is shown automatically. Select a reference and click **Show live** (or double-click or press Enter), or use **Latest live (F9)**. |
-| **Direct live – automatic** | Sure references go live at once. Uncertain ones stay in the list. |
+| **Check** (I decide) | Nothing is shown automatically. **Show live (F9)** puts the reference under "Ready" live. Another one from the list: select it and press Enter, double-click or **Show live (Enter)**. |
+| **Direct live** (automatic) | Sure references go live at once. Uncertain ones wait under "Ready". |
 
 You can switch the mode at any time, even while running.
+
+### Wrong detection?
+
+**Dismiss** (or select it in the list and press **Del**) drops the reference under "Ready". It is no longer
+offered and F9 will not show it. It stays in the list, struck through.
 
 ### Keys
 
 | Key | Effect |
 |---|---|
-| **F9** | show the newest valid reference live |
+| **F9** | show the reference under "Ready" live |
 | **Enter** / double-click | show the selected reference live |
-| **Esc** | stop or resume the automatic mode (emergency stop) |
+| **Del** | dismiss the selected reference |
+| **Esc** | automatic off / on again (emergency stop) |
 
 ### States in the list
 
 | State | Meaning |
 |---|---|
-| **LIVE** (green) | currently shown in OpenLP |
-| shown (light green) | was live, then another reference followed |
-| new | suggestion. The note explains why it was not shown automatically |
+| **● LIVE** (green) | currently shown in OpenLP |
+| shown (grey) | was live, then another reference followed |
+| new (gold) | suggestion. The note explains why it was not shown automatically |
+| dismissed | marked as wrong by you |
 | replaced | a more precise reference followed |
-| invalid | the bible does not have this verse (usually misheard) |
-| book missing | the selected bible does not contain this book |
-| detected | OpenLP is not connected. The reference is only listed |
+| invalid (red) | the bible does not have this verse (usually misheard) |
+| book missing (red) | the selected bible does not contain this book |
+| detected (gold) | OpenLP is not connected. The reference is only listed |
+
+### Light or dark
+
+The **☀ Light / ☾ Dark** button at the top right switches at once. In a dark tech booth the dark mode is
+easier on the eyes. Under *Settings → Behaviour → Appearance* you can also choose **Automatic**: Berea then
+follows the setting of Windows, macOS or Linux.
 
 ## Save the list
 

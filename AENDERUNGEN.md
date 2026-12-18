@@ -20,6 +20,11 @@ Erste vollständige Version für den Test in Gemeinden.
   Selbsttest (`--selbsttest`).
 - **Lizenz:** GNU GPL Version 3 oder neuer (wie OpenLP).
 - **Name:** Das Programm heißt jetzt **Berea** (Apostelgeschichte 17,11).
+- **Neues Aussehen** im Stil eines Regiepults: links Liste und Mitschrift, rechts „Jetzt auf der Leinwand“
+  und die nächste Stelle unter „Bereit“ mit großem Knopf „Live zeigen (F9)“.
+- **Hell- und Dunkelmodus**, umschaltbar oben rechts oder automatisch wie das Betriebssystem.
+- **Verwerfen** für falsch erkannte Stellen (Knopf oder Entf-Taste).
+- Erkannte Stellen werden in der Mitschrift golden markiert. Farbige Kennzeichen für den Zustand.
 
 ### Bekannte Grenzen
 

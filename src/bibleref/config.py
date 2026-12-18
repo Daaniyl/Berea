@@ -44,6 +44,7 @@ class Settings:
     allow_service_mode: bool = False   # experimental, OpenLP crashes
     # interface
     ui_language: str = "de"
+    theme: str = "auto"                # auto | hell | dunkel
     window_geometry: str = ""
     extra: dict = field(default_factory=dict)
 

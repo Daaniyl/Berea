@@ -17,7 +17,7 @@ from PySide6.QtCore import QObject, Signal
 from ..config import Settings, model_dir
 from ..detector import Detection, Detector
 from ..openlp import BibleSetup, OpenLPClient, OpenLPError, calibrate
-from ..presenter import Presenter, PresenterCallbacks, Suggestion
+from ..presenter import DISMISSED, Presenter, PresenterCallbacks, Suggestion
 from .texts import tr
 
 MODEL_SIZES = {"large-v3-turbo": "1,6 GB", "medium": "1,5 GB", "small": "0,5 GB", "base": "150 MB"}
@@ -149,6 +149,14 @@ class Engine(QObject):
     def show_latest(self) -> None:
         if self.presenter:
             self.presenter.show_latest()
+
+    def dismiss(self, suggestion_id: int) -> None:
+        if self.presenter and self.presenter.get(suggestion_id):
+            self.presenter.dismiss(suggestion_id)
+        elif suggestion_id in self._local:
+            sug = self._local[suggestion_id]
+            sug.status = DISMISSED
+            self.suggestion.emit(sug)
 
     def add(self, suggestion_id: int) -> None:
         if self.presenter:

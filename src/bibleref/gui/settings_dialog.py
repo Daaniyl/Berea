@@ -65,7 +65,7 @@ class SettingsDialog(QDialog):
         form.addRow(tr("channel"), self.channel_box)
         hint = QLabel(tr("audio_hint"))
         hint.setWordWrap(True)
-        hint.setStyleSheet("color: #666;")
+        hint.setObjectName("hint")
         form.addRow(hint)
         self.device_box.currentIndexChanged.connect(self._fill_channels)
         self._fill_devices()
@@ -156,6 +156,10 @@ class SettingsDialog(QDialog):
         for code, name in LANGUAGES.items():
             self.lang_box.addItem(name, code)
         self.lang_box.setCurrentIndex(max(self.lang_box.findData(s.ui_language), 0))
+        self.theme_box = QComboBox()
+        for code in ("auto", "hell", "dunkel"):
+            self.theme_box.addItem(tr(f"theme_{code}"), code)
+        self.theme_box.setCurrentIndex(max(self.theme_box.findData(s.theme), 0))
         form.addRow(tr("threshold"), self.threshold_box)
         form.addRow(tr("lock"), self.lock_box)
         form.addRow(self.protect_box)
@@ -165,6 +169,7 @@ class SettingsDialog(QDialog):
         lang_row.addWidget(QLabel(tr("restart_hint")))
         lang_row.addStretch()
         form.addRow(tr("ui_language"), lang_row)
+        form.addRow(tr("theme"), self.theme_box)
         return w
 
     # ------------------------------------------------------------------ actions
@@ -215,4 +220,5 @@ class SettingsDialog(QDialog):
         if not s.allow_service_mode and s.mode == "ablauf":
             s.mode = "pruefen"
         s.ui_language = self.lang_box.currentData()
+        s.theme = self.theme_box.currentData()
         return s

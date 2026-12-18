@@ -22,6 +22,12 @@ zur **Prüfung** durch die Person an der Technik oder **direkt live**.
 
 ![Hauptfenster](docs/bilder/hauptfenster.png)
 
+<details><summary>Dunkelmodus</summary>
+
+![Hauptfenster im Dunkelmodus](docs/bilder/hauptfenster-dunkel.png)
+
+</details>
+
 ## Was die Erkennung kann
 
 Sie versteht, wie Prediger Stellen tatsächlich aussprechen:

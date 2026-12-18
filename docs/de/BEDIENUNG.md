@@ -4,16 +4,22 @@
 
 ![Hauptfenster](../bilder/hauptfenster.png)
 
+![Hauptfenster im Dunkelmodus](../bilder/hauptfenster-dunkel.png)
+
 ## Starten
 
-Bis es fertige Installationspakete gibt (Phase 5), wird das Programm so installiert:
+Installation siehe [Installation](INSTALLATION.md). Danach **Berea** aus dem Startmenü, dem
+Programme-Ordner bzw. dem entpackten Ordner starten.
 
-```
-python -m pip install -e ".[live,gui]"
-python -m bibleref.gui
-```
+## Das Fenster auf einen Blick
 
-Nach der Installation gibt es auch den Befehl `bibleref`.
+| Bereich | Inhalt |
+|---|---|
+| **Oben** | **Start/Stopp**, Umschalter **Prüfen / Direkt live**, **Automatik aus** (Not-Aus), Pegel, Verbindung zu OpenLP (grüner oder roter Punkt), **Hell/Dunkel**, ⚙ Einstellungen |
+| **Links** | Liste der erkannten Stellen (neueste oben) und darunter die **Mitschrift**. Erkannte Stellen sind in der Mitschrift golden markiert |
+| **Rechts oben – Jetzt auf der Leinwand** | Was Berea gerade in OpenLP live geschaltet hat, mit grünem Rahmen |
+| **Rechts – Bereit** | Die nächste erkannte Stelle mit Bibeltext (gold gestrichelt). Darunter **Live zeigen (F9)** und **Verwerfen** |
+| **Unten** | Audioeingang, Verzögerung, Bibel in OpenLP, **OpenLP neu verbinden** |
 
 ## Erste Einrichtung
 
@@ -38,31 +44,37 @@ Die Einstellungen werden gespeichert:
 
 ## Im Gottesdienst
 
-1. OpenLP starten, dann dieses Programm.
-2. **Start** klicken. Beim allerersten Mal wird das Sprachmodell heruntergeladen (ca. 1,6 GB),
-   danach dauert der Start wenige Sekunden.
-3. Der **Pegel** sollte beim Sprechen im grünen Bereich ausschlagen. „ÜBERSTEUERT“ bedeutet:
-   am Mischpult leiser machen.
-4. Erkannte Stellen erscheinen oben groß und in der Liste. Die neueste steht oben.
+1. OpenLP starten, dann Berea.
+2. **Start** klicken (der Knopf wird rot und heißt dann **Stopp**). Beim allerersten Mal wird das
+   Sprachmodell heruntergeladen (ca. 1,6 GB), danach dauert der Start wenige Sekunden.
+3. Der **Pegel** oben rechts sollte beim Sprechen im grünen Bereich ausschlagen. Wird er rot und erscheint
+   „ÜBERSTEUERT“: am Mischpult leiser machen.
+4. Erkannte Stellen erscheinen in der Liste und rechts unter **Bereit**.
 
 ### Modus wählen
 
 | Modus | Verhalten |
 |---|---|
-| **Prüfen – ich entscheide** | Nichts wird automatisch gezeigt. Ihr wählt eine Stelle und klickt **Live zeigen** (oder Doppelklick oder Enter) bzw. **Letzte Stelle live (F9)**. |
-| **Direkt live – automatisch** | Sichere Stellen gehen sofort live. Unsichere bleiben in der Liste zum Anklicken. |
+| **Prüfen** (ich entscheide) | Nichts wird automatisch gezeigt. **Live zeigen (F9)** schaltet die Stelle unter „Bereit“ live. Eine andere Stelle aus der Liste: auswählen und Enter, Doppelklick oder **Live zeigen (Enter)**. |
+| **Direkt live** (automatisch) | Sichere Stellen gehen sofort live. Unsichere bleiben unter „Bereit“ zum Anklicken. |
 
 Der Modus lässt sich jederzeit umschalten, auch während das Programm läuft.
+
+### Falsch erkannt?
+
+**Verwerfen** (oder in der Liste auswählen und **Entf**) streicht die Stelle unter „Bereit“. Sie wird dann
+nicht mehr angeboten und auch mit F9 nicht mehr gezeigt. In der Liste bleibt sie durchgestrichen stehen.
 
 ### Tastenkürzel
 
 | Taste | Wirkung |
 |---|---|
-| **F9** | neueste gültige Stelle live zeigen |
-| **Enter** / Doppelklick | ausgewählte Stelle live zeigen |
-| **Esc** | Automatik stoppen bzw. fortsetzen (Not-Aus) |
+| **F9** | Stelle unter „Bereit“ live zeigen |
+| **Enter** / Doppelklick | ausgewählte Stelle der Liste live zeigen |
+| **Entf** | ausgewählte Stelle verwerfen |
+| **Esc** | Automatik aus bzw. wieder an (Not-Aus) |
 
-**Automatik stoppen** färbt den Knopf rot. Solange er rot ist, schaltet das Programm nichts
+**Automatik aus** färbt den Knopf rot. Solange er rot ist, schaltet das Programm nichts
 selbst live. Das ist für das Gebet, Zeugnisse oder die Abkündigungen gedacht. Vorschläge erscheinen
 weiterhin.
 
@@ -70,21 +82,25 @@ weiterhin.
 
 | Zustand | Bedeutung |
 |---|---|
-| **LIVE** (grün) | wird gerade in OpenLP gezeigt |
-| gezeigt (hellgrün) | war live, danach kam eine andere Stelle |
-| neu | Vorschlag, noch nicht gezeigt. Der Zusatz erklärt, warum nicht automatisch („nicht sicher genug“, „wartet“, „In OpenLP läuft gerade …“) |
+| **● LIVE** (grün) | wird gerade in OpenLP gezeigt |
+| gezeigt (grau) | war live, danach kam eine andere Stelle |
+| neu (gold) | Vorschlag, noch nicht gezeigt. Der Zusatz erklärt, warum nicht automatisch („nicht sicher genug“, „wartet“, „In OpenLP läuft gerade …“) |
+| verworfen | von euch als falsch markiert |
 | ersetzt | eine genauere Angabe folgte („1Kor 13“ → „1Kor 13,7“) |
-| ungültig | die Bibel kennt den Vers nicht, meist ein Hörfehler |
-| Buch fehlt | das Buch ist in der gewählten Bibel nicht enthalten |
-| erkannt | OpenLP ist nicht verbunden. Die Stelle wird nur angezeigt |
+| ungültig (rot) | die Bibel kennt den Vers nicht, meist ein Hörfehler |
+| Buch fehlt (rot) | das Buch ist in der gewählten Bibel nicht enthalten |
+| erkannt (gold) | OpenLP ist nicht verbunden. Die Stelle wird nur angezeigt |
 
-Fett gedruckte Zeilen sind sichere Erkennungen.
+### Hell oder dunkel
+
+Der Knopf **☀ Hell / ☾ Dunkel** oben rechts schaltet sofort um. Im dunklen Technikbereich ist der
+Dunkelmodus angenehmer. Unter *Einstellungen → Verhalten → Darstellung* lässt sich auch
+**Automatisch** wählen: Dann folgt Berea der Einstellung von Windows, macOS bzw. Linux.
 
 ### Unten
 
-- **Mitschrift**: was die Spracherkennung verstanden hat. Damit lässt sich prüfen, ob der Ton gut ankommt.
-- **Statuszeile**: Verzögerung (Satzende bis Erkennung), Verbindung zu OpenLP. Ist die Verbindung
-  verloren gegangen (z. B. weil OpenLP neu gestartet wurde): **OpenLP neu verbinden** klicken.
+- **Statuszeile**: Audioeingang, Verzögerung (Satzende bis Erkennung), Verbindung zu OpenLP. Ist die
+  Verbindung verloren gegangen (z. B. weil OpenLP neu gestartet wurde): **OpenLP neu verbinden** klicken.
 
 ## Liste speichern
 

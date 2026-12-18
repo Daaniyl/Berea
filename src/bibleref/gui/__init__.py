@@ -78,6 +78,8 @@ def main(argv: list[str] | None = None) -> int:
     icon = os.path.join(os.path.dirname(__file__), "icon.png")
     if os.path.exists(icon):
         app.setWindowIcon(QIcon(icon))
+    from . import theme
+    theme.apply(app, settings.theme)
     win = MainWindow(settings)
     win.show()
     code = app.exec()

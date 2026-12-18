@@ -35,7 +35,7 @@ Fragen, die wir beantworten wollen:
 ## Schritt 3 – „Direkt live“ ausprobieren (wenn Schritt 2 überzeugt)
 
 - Modus **Direkt live – automatisch**. Die Person an OpenLP bleibt am Platz und hat den Finger auf **Esc**
-  (Automatik stoppen).
+  (Automatik aus).
 - Gut für den Anfang: einen Prediger fragen, der Stellen deutlich nennt.
 - Danach wieder die Liste speichern und dieselben Fragen beantworten, dazu:
   5. Ging etwas Falsches oder Störendes auf die Leinwand?

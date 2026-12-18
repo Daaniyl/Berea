@@ -38,6 +38,7 @@ INVALID = "ungültig"        # OpenLP does not know this verse (e.g. misheard nu
 MISSING_BOOK = "Buch fehlt"  # the selected bible does not contain the book
 REPLACED = "ersetzt"         # a more precise reference followed ("Joh 3" -> "Joh 3,16")
 SHOWN = "gezeigt"            # was live, another reference followed
+DISMISSED = "verworfen"      # the operator discarded it (wrong detection)
 
 
 @dataclass
@@ -107,11 +108,24 @@ class Presenter:
         """Operator: add this suggestion to the OpenLP service (experimental)."""
         self._call(self._manual, suggestion_id, "ablauf")
 
+    def dismiss(self, suggestion_id: int) -> None:
+        """Operator: discard a (wrong) suggestion – it is no longer offered and will not go live."""
+        self._call(self._dismiss, suggestion_id)
+
+    def _dismiss(self, suggestion_id: int) -> None:
+        sug = self.get(suggestion_id)
+        if sug is None or sug.status == LIVE:
+            return
+        if self._pending is sug:
+            self._pending = None
+        sug.status, sug.note = DISMISSED, ""
+        self.cb.suggestion(sug)
+
     def show_latest(self) -> None:
-        """Operator: put the newest usable suggestion live (planned hotkey F9)."""
+        """Operator: put the newest usable suggestion live (hotkey F9)."""
         def latest():
             with self._lock:
-                usable = [s for s in self.suggestions if s.usable and s.status != REPLACED]
+                usable = [s for s in self.suggestions if s.usable and s.status not in (REPLACED, DISMISSED)]
             if usable:
                 self._manual(usable[-1].id, "live")
         self._call(latest)
