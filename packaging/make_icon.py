@@ -1,6 +1,6 @@
 """Creates the program icon.
 
-    python packaging/make_icon.py              draws the built-in icon (open book with sound waves)
+    python packaging/make_icon.py              draws the built-in icon (open book, right page golden)
     python packaging/make_icon.py bild.png     uses your own square picture (e.g. 1024 x 1024)
 
 Output: src/bibleref/gui/icon.png (512 px) and packaging/icon.ico (Windows, 16-256 px).
@@ -12,37 +12,33 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QPointF, QRectF, Qt  # noqa: E402
-from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter, QPainterPath, QPen  # noqa: E402
+from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter, QPainterPath  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def draw(size: int = 512) -> QImage:
+    """Open book on a blue rounded square; the right page is golden ("the verse lights up")."""
     img = QImage(size, size, QImage.Format.Format_ARGB32)
     img.fill(Qt.GlobalColor.transparent)
     p = QPainter(img)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    s = size / 512
-    p.scale(s, s)
+    p.scale(size / 512, size / 512)
     p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(QColor("#1f4e79"))
-    p.drawRoundedRect(QRectF(16, 16, 480, 480), 96, 96)
-    # open book
-    p.setBrush(QColor("#ffffff"))
+    p.setBrush(QColor("#1F4E79"))
+    p.drawRoundedRect(QRectF(16, 16, 480, 480), 100, 100)
+    cy, w, h, gap = 268, 168, 160, 10
     for side in (-1, 1):
-        path = QPainterPath(QPointF(256, 300))
-        path.cubicTo(QPointF(256 + side * 60, 270), QPointF(256 + side * 130, 270), QPointF(256 + side * 170, 290))
-        path.lineTo(QPointF(256 + side * 170, 430))
-        path.cubicTo(QPointF(256 + side * 130, 410), QPointF(256 + side * 60, 410), QPointF(256, 440))
+        x = 256 + side * gap
+        path = QPainterPath(QPointF(x, cy - h / 2 + 18))
+        path.cubicTo(QPointF(x + side * w * 0.35, cy - h / 2 - 16), QPointF(x + side * w * 0.7, cy - h / 2 - 16),
+                     QPointF(x + side * w, cy - h / 2 + 6))
+        path.lineTo(QPointF(x + side * w, cy + h / 2 - 10))
+        path.cubicTo(QPointF(x + side * w * 0.7, cy + h / 2 - 34), QPointF(x + side * w * 0.35, cy + h / 2 - 34),
+                     QPointF(x, cy + h / 2 + 8))
         path.closeSubpath()
+        p.setBrush(QColor("#FFFFFF" if side < 0 else "#F5B041"))
         p.drawPath(path)
-    p.setPen(QPen(QColor("#1f4e79"), 8))
-    p.drawLine(QPointF(256, 300), QPointF(256, 440))
-    # sound waves above the book
-    p.setBrush(Qt.BrushStyle.NoBrush)
-    for i, r in enumerate((50, 100, 150)):
-        p.setPen(QPen(QColor("#f5b041" if i == 0 else "#ffffff"), 26, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-        p.drawArc(QRectF(256 - r, 250 - r, 2 * r, 2 * r), 50 * 16, 80 * 16)
     p.end()
     return img
 
