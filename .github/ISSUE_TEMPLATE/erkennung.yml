@@ -1,0 +1,27 @@
+name: Falsch oder nicht erkannte Bibelstelle / Wrong or missed reference
+description: Eine Stelle wurde nicht oder falsch erkannt / a reference was missed or detected wrongly
+labels: ["Erkennung"]
+body:
+  - type: input
+    id: gesagt
+    attributes:
+      label: Was wurde gesagt? / What was said?
+      placeholder: "z. B. „im dreiundzwanzigsten Psalm“"
+    validations:
+      required: true
+  - type: input
+    id: mitschrift
+    attributes:
+      label: Was stand in der Mitschrift? / What did the transcript show?
+  - type: input
+    id: erkannt
+    attributes:
+      label: Was wurde erkannt? / What was detected?
+      placeholder: "z. B. nichts / Ps 22"
+  - type: input
+    id: richtig
+    attributes:
+      label: Was wäre richtig gewesen? / What would have been correct?
+      placeholder: "z. B. Ps 23"
+    validations:
+      required: true

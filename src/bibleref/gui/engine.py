@@ -1,0 +1,273 @@
+"""
+The bridge between the worker threads (audio, Whisper, OpenLP) and the Qt interface.
+
+Every callback from a worker thread is turned into a Qt signal; Qt delivers it in the
+interface thread. Factories can be replaced for tests (fake audio, fake transcriber).
+"""
+
+from __future__ import annotations
+
+import itertools
+import threading
+import time
+from typing import Callable
+
+from PySide6.QtCore import QObject, Signal
+
+from ..config import Settings, model_dir
+from ..detector import Detection, Detector
+from ..openlp import BibleSetup, OpenLPClient, OpenLPError, calibrate
+from ..presenter import DISMISSED, Presenter, PresenterCallbacks, Suggestion
+from .texts import tr
+
+MODEL_SIZES = {"large-v3-turbo": "1,6 GB", "medium": "1,5 GB", "small": "0,5 GB", "base": "150 MB"}
+DETECTED = "erkannt"   # status of a suggestion when OpenLP is not connected
+
+
+def default_source(settings: Settings, file: str | None):
+    from ..audio import DeviceSource, FileSource, list_input_devices
+
+    if file:
+        return FileSource(file, realtime=True)
+    device = settings.device
+    if device is not None and settings.device_name:
+        # Device numbers change when USB devices come and go – find it again by name.
+        devices = list_input_devices()
+        same = [d for d in devices if d.index == device and d.name == settings.device_name]
+        if not same:
+            by_name = [d for d in devices if d.name == settings.device_name]
+            device = by_name[0].index if by_name else None
+    return DeviceSource(device, settings.channel)
+
+
+def default_transcriber(settings: Settings):
+    from ..speech import PROMPT_DE, WhisperTranscriber
+
+    md = model_dir()
+    return WhisperTranscriber(settings.model, settings.language, threads=settings.threads,
+                              model_dir=str(md) if md else None,
+                              prompt=PROMPT_DE if settings.language == "de" else None)
+
+
+def default_client(settings: Settings) -> OpenLPClient:
+    return OpenLPClient(settings.openlp_host, settings.openlp_port, settings.openlp_user,
+                        settings.openlp_password, timeout=3.0)
+
+
+class Engine(QObject):
+    level = Signal(object)            # audio.Level
+    transcript = Signal(object)       # speech.Transcript
+    suggestion = Signal(object)       # presenter.Suggestion (new or changed)
+    warning = Signal(str)
+    status = Signal(str)
+    openlp_state = Signal(bool, str)  # connected?, text
+    running_changed = Signal(bool)
+    error = Signal(str)               # could not start – show a dialog
+    delay = Signal(float)
+
+    def __init__(self, source_factory: Callable = default_source,
+                 transcriber_factory: Callable = default_transcriber,
+                 client_factory: Callable = default_client, vad=None, parent=None):
+        super().__init__(parent)
+        self.vad = vad                     # None = best available (Silero, else energy)
+        self.source_factory = source_factory
+        self.transcriber_factory = transcriber_factory
+        self.client_factory = client_factory
+        self.settings = Settings()
+        self.presenter: Presenter | None = None
+        self.setup: BibleSetup | None = None
+        self.pipeline = None
+        self.running = False
+        self._transcriber = None
+        self._transcriber_key = None
+        self._ids = itertools.count(100000)       # ids for suggestions made without OpenLP
+        self._local: dict[int, Suggestion] = {}
+        self._paused = False
+        self._starter: threading.Thread | None = None
+        self._closed = False                 # after shutdown(): worker threads must not touch Qt any more
+
+    # ------------------------------------------------------------------ control (GUI thread)
+
+    def start(self, settings: Settings, file: str | None = None) -> None:
+        if self.running or (self._starter and self._starter.is_alive()):
+            return                       # still running, or a cancelled start is still loading the model
+        self.settings = settings
+        self.running = True
+        self.running_changed.emit(True)
+        self._starter = threading.Thread(target=self._startup, args=(file,), name="start", daemon=True)
+        self._starter.start()
+
+    def stop(self) -> None:
+        if self.pipeline:
+            self.pipeline.stop()
+        elif self.running:          # still starting up: _startup checks self.running
+            self.running = False
+            self.running_changed.emit(False)
+
+    def shutdown(self, timeout: float = 5.0) -> None:
+        self.stop()
+        pipe = self.pipeline
+        if pipe:
+            pipe.join(timeout)
+        if self.presenter:
+            self.presenter.stop()
+        self._closed = True
+
+    def _safe(self, signal):
+        """Emit from a worker thread only while the engine is alive (avoids crashes at exit)."""
+        def emit(*args):
+            if not self._closed:
+                signal.emit(*args)
+        return emit
+
+    def reconnect(self) -> None:
+        threading.Thread(target=self._connect, name="openlp-connect", daemon=True).start()
+
+    def apply_settings(self, settings: Settings) -> None:
+        """Mode, threshold etc. take effect at once; audio/model/OpenLP at the next start."""
+        self.settings = settings
+        p = self.presenter
+        if p:
+            p.mode = settings.mode
+            p.threshold, p.lock_seconds = settings.threshold, settings.lock_seconds
+            p.protect_other_items = settings.protect_other_items
+
+    def set_mode(self, mode: str) -> None:
+        self.settings.mode = mode
+        if self.presenter:
+            self.presenter.mode = mode
+
+    def set_paused(self, paused: bool) -> None:
+        self._paused = paused
+        if self.presenter:
+            self.presenter.auto_paused = paused
+
+    def show(self, suggestion_id: int) -> None:
+        if self.presenter:
+            self.presenter.show(suggestion_id)
+
+    def show_latest(self) -> None:
+        if self.presenter:
+            self.presenter.show_latest()
+
+    def dismiss(self, suggestion_id: int) -> None:
+        if self.presenter and self.presenter.get(suggestion_id):
+            self.presenter.dismiss(suggestion_id)
+        elif suggestion_id in self._local:
+            sug = self._local[suggestion_id]
+            sug.status = DISMISSED
+            self.suggestion.emit(sug)
+
+    def add(self, suggestion_id: int) -> None:
+        if self.presenter:
+            self.presenter.add(suggestion_id)
+
+    # ------------------------------------------------------------------ worker side
+
+    def _connect(self) -> bool:
+        s = self.settings
+        self.status.emit(tr("st_connecting"))
+        old = self.presenter
+        try:
+            client = self.client_factory(s)
+            client.connect()
+            setup = calibrate(client, s.bible or None)
+        except OpenLPError as e:
+            self.openlp_state.emit(False, str(e))
+            self.warning.emit(f"{tr('st_openlp_failed')} {e}")
+            return False
+        presenter = Presenter(client, setup, s.mode,
+                              PresenterCallbacks(self._safe(self.suggestion), self._safe(self.warning)),
+                              threshold=s.threshold, lock_seconds=s.lock_seconds,
+                              protect_other_items=s.protect_other_items)
+        presenter.auto_paused = self._paused
+        presenter.start()
+        self.setup, self.presenter = setup, presenter
+        if old:
+            old.stop()
+        self.openlp_state.emit(True, tr("st_openlp_ok", bible=setup.bible, books=len(setup.names)))
+        return True
+
+    def _startup(self, file: str | None) -> None:
+        s = self.settings
+        try:
+            if self.presenter is None:
+                self._connect()
+            key = (s.model, s.language, s.threads)
+            if self._transcriber is None or self._transcriber_key != key:
+                self.status.emit(tr("st_loading_model", model=s.model, size=MODEL_SIZES.get(s.model, "?")))
+                try:
+                    self._transcriber = self.transcriber_factory(s)
+                except ImportError as e:
+                    return self._fail(tr("err_missing", err=e))
+                except Exception as e:  # noqa: BLE001 – download or model errors
+                    return self._fail(tr("err_model", err=e))
+                self._transcriber_key = key
+            if not self.running:
+                return self._fail(None)
+            try:
+                source = self.source_factory(s, file)
+            except ImportError as e:
+                return self._fail(tr("err_missing", err=e))
+            except Exception as e:  # noqa: BLE001 – device busy, wrong channel, …
+                return self._fail(tr("err_audio", err=e))
+            self._start_pipeline(source)
+        except Exception as e:  # noqa: BLE001
+            self._fail(str(e))
+
+    def _start_pipeline(self, source) -> None:
+        from ..pipeline import Callbacks, Pipeline
+        from ..speech import Segmenter, best_vad
+
+        vad = self.vad or best_vad()[0]
+        self._delays: list[float] = []
+        self.pipeline = Pipeline(source, self._transcriber, Segmenter(vad), Detector(),
+                                 Callbacks(level=self._safe(self.level), transcript=self._on_transcript,
+                                           detection=self._on_detection, warning=self._safe(self.warning),
+                                           finished=self._on_finished))
+        self.pipeline.start()
+        self.status.emit(tr("st_listening", device=getattr(source, "name", "Audio")))
+
+    def _on_transcript(self, t) -> None:
+        if self._closed:
+            return
+        self.transcript.emit(t)
+        if self.pipeline and self.pipeline.stats.delays:
+            d = self.pipeline.stats.delays[-10:]
+            self.delay.emit(sum(d) / len(d))
+
+    def _on_detection(self, d: Detection) -> None:
+        if self._closed:
+            return
+        if self.presenter:
+            self.presenter.submit(d)
+        else:
+            sug = Suggestion(next(self._ids), d, status=DETECTED, query=d.reference.to_openlp())
+            self._local[sug.id] = sug
+            self.suggestion.emit(sug)
+
+    def _on_finished(self) -> None:
+        self.pipeline = None
+        self.running = False
+        if self._closed:
+            return
+        self.status.emit(tr("st_stopped"))
+        self.running_changed.emit(False)
+
+    def _fail(self, message: str | None) -> None:
+        self.running = False
+        self.pipeline = None
+        if message:
+            self.error.emit(message)
+        self.status.emit(tr("st_stopped"))
+        self.running_changed.emit(False)
+
+
+def wait_until(predicate: Callable[[], bool], timeout: float = 5.0) -> bool:
+    """Helper for tests and scripts."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if predicate():
+            return True
+        time.sleep(0.02)
+    return False
