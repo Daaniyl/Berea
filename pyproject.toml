@@ -13,10 +13,14 @@ dependencies = []
 
 [project.optional-dependencies]
 live = ["numpy", "sounddevice", "faster-whisper>=1.1", "av<16"]
+gui = ["PySide6-Essentials>=6.6"]
 dev = ["pytest>=8", "numpy"]
 
 [project.scripts]
 bibleref-test = "bibleref.__main__:main"
+
+[project.gui-scripts]
+bibleref = "bibleref.gui:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bibleref"]

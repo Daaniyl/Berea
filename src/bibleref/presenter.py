@@ -37,6 +37,7 @@ IN_SERVICE = "im Ablauf"
 INVALID = "ungültig"        # OpenLP does not know this verse (e.g. misheard number)
 MISSING_BOOK = "Buch fehlt"  # the selected bible does not contain the book
 REPLACED = "ersetzt"         # a more precise reference followed ("Joh 3" -> "Joh 3,16")
+SHOWN = "gezeigt"            # was live, another reference followed
 
 
 @dataclass
@@ -166,7 +167,7 @@ class Presenter:
     def _mark_replaced(self, old_ref) -> None:
         with self._lock:
             for s in reversed(self.suggestions):
-                if s.detection.reference == old_ref and s.status in (NEW, LIVE, IN_SERVICE):
+                if s.detection.reference == old_ref and s.status in (NEW, LIVE, SHOWN, IN_SERVICE):
                     if s.status == NEW:
                         s.status = REPLACED
                         self.cb.suggestion(s)
@@ -204,9 +205,19 @@ class Presenter:
                 sug.note = f"Nicht live geschaltet: In OpenLP läuft gerade „{current.get('title', '')}“."
                 return False
         self.client.go_live(sug.query)
-        sug.status, sug.note = LIVE, ""
+        self._mark_live(sug)
+        sug.note = ""
         self._last_auto, self._last_auto_ref = now, sug.detection.reference
         return True
+
+    def _mark_live(self, sug: Suggestion) -> None:
+        """Only one suggestion is LIVE: the one shown before becomes SHOWN."""
+        with self._lock:
+            before = [s for s in self.suggestions if s.status == LIVE and s is not sug]
+        for s in before:
+            s.status = SHOWN
+            self.cb.suggestion(s)
+        sug.status = LIVE
 
     def tick(self) -> None:
         """Show a reference that waited for the lock time (called regularly by the worker)."""
@@ -229,7 +240,7 @@ class Presenter:
         if action == "live":
             self._pending = None                   # the operator decides; drop what was waiting
             self.client.go_live(sug.query)
-            sug.status = LIVE
+            self._mark_live(sug)
             self._last_auto, self._last_auto_ref = self.clock(), sug.detection.reference
         else:
             self.client.add_to_service(sug.query)

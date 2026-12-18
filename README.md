@@ -2,7 +2,7 @@
 
 *[English version below](#english)*
 
-> **Status: in Entwicklung** – Phase 3 von 6 ist fertig: Erkennung, Audio/Spracherkennung und Anbindung an OpenLP funktionieren (noch über die Kommandozeile, die Oberfläche folgt in Phase 4).
+> **Status: in Entwicklung** – Phase 4 von 6 ist fertig: Die Anwendung hat eine Oberfläche und funktioniert mit OpenLP. Es fehlen noch Installationspakete (Phase 5).
 > Eine installierbare Anwendung gibt es noch nicht. Fortschritt: [docs/PLANUNG.md](docs/PLANUNG.md)
 
 ## Worum geht es?
@@ -17,6 +17,8 @@ zur **Prüfung** durch den Techniker oder **direkt live**.
 - Läuft auf Windows, macOS und Linux – überall, wo OpenLP läuft
 - Keine Cloud, keine Kosten, keine Audiospeicherung (Datenschutz)
 - Für alle Gemeinden frei verfügbar
+
+![Hauptfenster](docs/bilder/hauptfenster.png)
 
 ## Was die Erkennung schon kann
 
@@ -41,7 +43,14 @@ Mehr dazu: [docs/de/ERKENNUNG.md](docs/de/ERKENNUNG.md)
 
 ## Ausprobieren (für Technik-Interessierte)
 
-Voraussetzung: Python 3.10 oder neuer.
+Voraussetzung: Python 3.10 oder neuer. Die Oberfläche starten:
+
+```
+python -m pip install -e ".[live,gui]"
+python -m bibleref.gui
+```
+
+Bedienung: [docs/de/BEDIENUNG.md](docs/de/BEDIENUNG.md). Für Technik-Interessierte gibt es auch die Kommandozeile:
 
 ```
 python -m pip install -e .
@@ -73,7 +82,7 @@ Prüfwerkzeuge für eure OpenLP-Installation und eure Audiotechnik: [werkzeuge/L
 
 ## Dokumentation
 
-- [Planung](docs/PLANUNG.md) · [Ergebnisse Phase 0](docs/PHASE0-ERGEBNISSE.md) · [Bibelstellen-Erkennung](docs/de/ERKENNUNG.md) · [Audio & Spracherkennung](docs/de/AUDIO.md) · [OpenLP-Anbindung](docs/de/OPENLP.md)
+- [Bedienung](docs/de/BEDIENUNG.md) · [Planung](docs/PLANUNG.md) · [Ergebnisse Phase 0](docs/PHASE0-ERGEBNISSE.md) · [Bibelstellen-Erkennung](docs/de/ERKENNUNG.md) · [Audio & Spracherkennung](docs/de/AUDIO.md) · [OpenLP-Anbindung](docs/de/OPENLP.md)
 
 ---
 
@@ -84,7 +93,7 @@ media team has to look up every Bible reference in OpenLP during the sermon. Thi
 to the sermon through the mixing desk, transcribes it **offline on your own computer**, detects Bible
 references and hands them to OpenLP – either as suggestions for the operator to confirm or directly live.
 
-> **Status: in development** – phase 3 of 6 is done: detection, audio/speech recognition and the OpenLP connection work on the command line. The graphical interface follows in phase 4. No installable app yet.
+> **Status: in development** – phase 4 of 6 is done: the application has a graphical interface (German/English) and works with OpenLP. Installers follow in phase 5.
 
 - Runs on Windows, macOS and Linux – wherever OpenLP runs
 - No cloud, no costs, no audio is stored
@@ -93,6 +102,6 @@ references and hands them to OpenLP – either as suggestions for the operator t
 **Languages:** the detection currently understands **German** sermons (book names, spoken numbers,
 "Kapitel"/"Vers"). The design allows adding further languages (English is planned).
 
-**Try it:** `python -m pip install -e .` then `python -m bibleref "Römer 8, Verse 28 bis 30"`.
+**Try it:** `python -m pip install -e ".[live,gui]"`, then `python -m bibleref.gui`. Guide: [docs/en/USAGE.md](docs/en/USAGE.md)
 
 Details: [docs/en/RECOGNITION.md](docs/en/RECOGNITION.md) · Audio & X32 setup: [docs/en/AUDIO.md](docs/en/AUDIO.md) · OpenLP: [docs/en/OPENLP.md](docs/en/OPENLP.md) · Test tools: [werkzeuge/LIESMICH.md](werkzeuge/LIESMICH.md)

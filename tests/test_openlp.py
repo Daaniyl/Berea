@@ -8,7 +8,7 @@ import pytest
 from bibleref import find_references
 from bibleref.detector import Detection
 from bibleref.openlp import BibleSetup, OpenLPClient, OpenLPError, Separators, calibrate
-from bibleref.presenter import (INVALID, IN_SERVICE, LIVE, MISSING_BOOK, NEW, REPLACED, Presenter,
+from bibleref.presenter import (INVALID, IN_SERVICE, LIVE, MISSING_BOOK, NEW, REPLACED, SHOWN, Presenter,
                                 PresenterCallbacks)
 from bibleref.reference import OPEN, Reference
 
@@ -204,7 +204,7 @@ def test_live_mode_lock_time_and_refinement(fake, client, setup):
     assert waiting.status == NEW                      # lock time restarted with the refinement
     clock.t += 8
     p.tick()
-    assert waiting.status == LIVE
+    assert waiting.status == LIVE and finer.status == SHOWN       # only one is live at a time
     assert fake.live_calls == ["Psalm 23", "Psalm 23:4", "Johannes 3:16"]
 
 
