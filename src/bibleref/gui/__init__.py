@@ -36,6 +36,17 @@ def _portable_models() -> None:
         os.environ.setdefault("HF_HOME", str(md / "hf"))
 
 
+def _hard_exit(code: int) -> None:
+    """Leave without waiting for library threads (CTranslate2/ONNX threads can hang the normal
+    interpreter shutdown on macOS). Settings are already saved when we get here."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except Exception:  # noqa: BLE001
+            pass
+    os._exit(code)
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
     _log_to_file()
@@ -45,7 +56,10 @@ def main(argv: list[str] | None = None) -> int:
         i = argv.index("--selbsttest")
         report = argv[i + 1] if i + 1 < len(argv) and not argv[i + 1].startswith("--") else None
         model = argv[argv.index("--modell") + 1] if "--modell" in argv else None
-        return run(report, model)
+        code = run(report, model)
+        if getattr(sys, "frozen", False):
+            _hard_exit(code)
+        return code
     try:
         from PySide6.QtGui import QIcon
         from PySide6.QtWidgets import QApplication
@@ -66,4 +80,7 @@ def main(argv: list[str] | None = None) -> int:
         app.setWindowIcon(QIcon(icon))
     win = MainWindow(settings)
     win.show()
-    return app.exec()
+    code = app.exec()
+    if getattr(sys, "frozen", False):
+        _hard_exit(code)
+    return code

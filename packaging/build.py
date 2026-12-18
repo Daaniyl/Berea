@@ -147,12 +147,14 @@ def package(built: Path) -> list[Path]:
 def selftest(built: Path, model: str | None) -> int:
     report = DIST / "selbsttest.txt"
     cmd = [str(executable(built)), "--selbsttest", str(report)] + (["--modell", model] if model else [])
-    code = subprocess.run(cmd, timeout=900).returncode
+    code = subprocess.run(cmd, timeout=600).returncode
     print(report.read_text(encoding="utf-8") if report.exists() else "(kein Bericht)")
     return code
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):  # Windows-Konsole: ✓ und Umlaute sicher ausgeben
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser()
     p.add_argument("--pruefen", action="store_true", help="Selbsttest des gebauten Programms")
     p.add_argument("--modell", default=None, help="Sprachmodell für den Selbsttest, z. B. tiny")
