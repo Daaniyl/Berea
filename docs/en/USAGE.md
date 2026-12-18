@@ -2,7 +2,7 @@
 
 *Deutsch: [../de/BEDIENUNG.md](../de/BEDIENUNG.md)*
 
-![Main window](../bilder/hauptfenster.png)
+![Main window](../bilder/main-window.png)
 
 *(Screenshot with the German interface. Switch to English under Settings → Behaviour → Interface language.)*
 

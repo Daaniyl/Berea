@@ -62,13 +62,13 @@ T: dict[str, tuple[str, str]] = {
     "about": ("Über …", "About …"),
     "about_text": (
         "<b>Berea</b> {version} – Bibelstellen für OpenLP<br><br>"
-        "Hört die Predigt mit, erkennt Bibelstellen und zeigt sie in OpenLP.<br>"
-        "<i>„Sie forschten täglich in der Schrift, ob sich’s so verhielte.“ (Apg 17,11)</i><br>"
+        "Hört die Predigt mit, erkennt Bibelstellen und zeigt sie in OpenLP.<br><br>"
+        "<i>„Sie forschten täglich in der Schrift, ob sich’s so verhielte.“ (Apg 17,11)</i><br><br>"
         "Alles läuft offline auf diesem Rechner; es wird keine Aufnahme gespeichert.<br><br>"
         "Frei für alle Gemeinden. Lizenz: GNU GPL Version 3 oder neuer, ohne Gewährleistung.",
         "<b>Berea</b> {version} – Bible references for OpenLP<br><br>"
-        "Listens to the sermon, detects Bible references and shows them in OpenLP.<br>"
-        "<i>“They examined the Scriptures every day to see if these things were so.” (Acts 17:11)</i><br>"
+        "Listens to the sermon, detects Bible references and shows them in OpenLP.<br><br>"
+        "<i>“They examined the Scriptures every day to see if these things were so.” (Acts 17:11)</i><br><br>"
         "Everything runs offline on this computer; nothing is recorded.<br><br>"
         "Free for every church. License: GNU GPL version 3 or later, no warranty."),
     "service_warning": (

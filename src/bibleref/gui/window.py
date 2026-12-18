@@ -6,7 +6,7 @@ import time
 
 from PySide6.QtCore import QByteArray, Qt
 from PySide6.QtGui import QAction, QColor, QFont, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView,
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QHeaderView,
                                QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
                                QStatusBar, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
@@ -343,8 +343,33 @@ class MainWindow(QMainWindow):
             write_csv(path, self.export_rows())
             self.statusBar().showMessage(tr("export_done", path=path), 8000)
 
+    def about_box(self) -> QDialog:
+        box = QDialog(self)
+        box.setWindowTitle(tr("about"))
+        icon = QLabel()
+        if not self.windowIcon().isNull():
+            icon.setPixmap(self.windowIcon().pixmap(72, 72))
+        icon.setAlignment(Qt.AlignmentFlag.AlignTop)
+        text = QLabel(tr("about_text", version=VERSION))
+        text.setTextFormat(Qt.TextFormat.RichText)
+        text.setWordWrap(True)
+        text.setFixedWidth(420)
+        ok = QPushButton(tr("ok"))
+        ok.clicked.connect(box.accept)
+        row = QHBoxLayout()
+        row.addWidget(icon)
+        row.addSpacing(12)
+        row.addWidget(text)
+        buttons = QHBoxLayout()
+        buttons.addStretch()
+        buttons.addWidget(ok)
+        layout = QVBoxLayout(box)
+        layout.addLayout(row)
+        layout.addLayout(buttons)
+        return box
+
     def about(self) -> None:
-        QMessageBox.about(self, tr("about"), tr("about_text", version=VERSION))
+        self.about_box().exec()
 
     def _save(self) -> None:
         if self.save_settings:

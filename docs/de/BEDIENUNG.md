@@ -27,6 +27,8 @@ Nach der Installation gibt es auch den Befehl `bibleref`.
 | Verhalten | Mindest-Sicherheit für die Automatik, Sperrzeit, ob Lieder überblendet werden dürfen, Sprache der Oberfläche |
 
 ![Einstellungen](../bilder/einstellungen-audio.png)
+![Einstellungen OpenLP](../bilder/einstellungen-openlp.png)
+![Einstellungen Verhalten](../bilder/einstellungen-verhalten.png)
 
 Die Einstellungen werden gespeichert:
 - Windows: `%APPDATA%\bibleref\einstellungen.json`
