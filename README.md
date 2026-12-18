@@ -2,7 +2,7 @@
 
 *[English version below](#english)*
 
-> **Status: in Entwicklung** – Phase 1 von 6 (Erkennung der Bibelstellen) ist fertig.
+> **Status: in Entwicklung** – Phase 2 von 6 ist fertig: Erkennung der Bibelstellen sowie Audio und Spracherkennung (Kommandozeile).
 > Eine installierbare Anwendung gibt es noch nicht. Fortschritt: [docs/PLANUNG.md](docs/PLANUNG.md)
 
 ## Worum geht es?
@@ -48,11 +48,22 @@ python -m pip install -e .
 python -m bibleref "Wir lesen heute aus dem Römerbrief, Kapitel 8, die Verse 28 bis 30"
 ```
 
+Live vom Mischpult oder mit einer Aufnahme testen (Spracherkennung offline):
+
+```
+python -m pip install -e ".[live]"
+python -m bibleref geraete
+python -m bibleref live --geraet 3 --kanal 1
+python -m bibleref datei predigt.mp3
+```
+
+Anleitung inklusive X32-Einstellungen: [docs/de/AUDIO.md](docs/de/AUDIO.md)
+
 Prüfwerkzeuge für eure OpenLP-Installation und eure Audiotechnik: [werkzeuge/LIESMICH.md](werkzeuge/LIESMICH.md)
 
 ## Dokumentation
 
-- [Planung](docs/PLANUNG.md) · [Ergebnisse Phase 0](docs/PHASE0-ERGEBNISSE.md) · [Bibelstellen-Erkennung](docs/de/ERKENNUNG.md)
+- [Planung](docs/PLANUNG.md) · [Ergebnisse Phase 0](docs/PHASE0-ERGEBNISSE.md) · [Bibelstellen-Erkennung](docs/de/ERKENNUNG.md) · [Audio & Spracherkennung](docs/de/AUDIO.md)
 
 ---
 
@@ -63,7 +74,7 @@ media team has to look up every Bible reference in OpenLP during the sermon. Thi
 to the sermon through the mixing desk, transcribes it **offline on your own computer**, detects Bible
 references and hands them to OpenLP – either as suggestions for the operator to confirm or directly live.
 
-> **Status: in development** – phase 1 of 6 (reference detection) is done. No installable app yet.
+> **Status: in development** – phase 2 of 6 is done: reference detection, plus audio and speech recognition on the command line. No installable app yet.
 
 - Runs on Windows, macOS and Linux – wherever OpenLP runs
 - No cloud, no costs, no audio is stored
@@ -74,4 +85,4 @@ references and hands them to OpenLP – either as suggestions for the operator t
 
 **Try it:** `python -m pip install -e .` then `python -m bibleref "Römer 8, Verse 28 bis 30"`.
 
-Details: [docs/en/RECOGNITION.md](docs/en/RECOGNITION.md) · Test tools: [werkzeuge/LIESMICH.md](werkzeuge/LIESMICH.md)
+Details: [docs/en/RECOGNITION.md](docs/en/RECOGNITION.md) · Audio & X32 setup: [docs/en/AUDIO.md](docs/en/AUDIO.md) · Test tools: [werkzeuge/LIESMICH.md](werkzeuge/LIESMICH.md)

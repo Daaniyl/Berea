@@ -407,7 +407,10 @@ class Detector:
             return None, k
         book = BY_OSIS[self._ctx_book]
         if not 1 <= chapter <= book.chapters:
-            return None, k
+            # The chapter does not fit the context book (probably a misheard book name):
+            # swallow a following "Vers 31" so it is not attached to the old context.
+            tail = self._verse_tail(toks, k, book, require_keyword=True)
+            return None, (tail[3] if tail else k)
         verses = self._verse_tail(toks, k, book, require_keyword=False, chapter=chapter)
         vs, end_ch, end_v, info = (), None, None, {}
         if verses:

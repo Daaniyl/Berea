@@ -163,6 +163,8 @@ def _variants(alias: str) -> set[str]:
         rest = alias[len("brief "):]
         out |= {f"brief des paulus {rest}", f"briefes an {rest[3:]}", f"briefs an {rest[3:]}",
                 f"paulusbrief {rest}"}
+    # Whisper sometimes writes multi-word names as one word ("Buchmose").
+    out |= {v.replace(" ", "") for v in out if " " in v}
     return out
 
 

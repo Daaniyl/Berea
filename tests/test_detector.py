@@ -193,6 +193,19 @@ def test_mentioning_same_book_keeps_chapter():
     assert [d.reference.display() for d in det.feed("in Vers 30", 20)] == ["Joh 3,30"]
 
 
+def test_joined_multiword_name():
+    # Whisper (small) wrote "Buchmose" as one word.
+    assert refs("Wir lesen im ersten Buchmose, Kapitel 1, Vers 1.") == ["1Mo 1,1"]
+
+
+def test_invalid_context_chapter_swallows_verse():
+    # "Propheten Jesus" (misheard "Jesaja") gave no book; chapter 40 does not exist in
+    # Ephesians, so "Verse 31" must not become Eph 4,31.
+    det = Detector()
+    det.feed("Epheser 4, Vers 2", 0)
+    assert det.feed("Beim Propheten Jesus, Kapitel 40, Verse 31.", 30) == []
+
+
 def test_duplicates_suppressed():
     det = Detector(dedupe_seconds=120)
     assert len(det.feed("Johannes 3, 16", 0)) == 1

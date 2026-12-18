@@ -12,7 +12,8 @@ license = { text = "Lizenz noch offen / license to be decided" }
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+live = ["numpy", "sounddevice", "faster-whisper>=1.1", "av<16"]
+dev = ["pytest>=8", "numpy"]
 
 [project.scripts]
 bibleref-test = "bibleref.__main__:main"
