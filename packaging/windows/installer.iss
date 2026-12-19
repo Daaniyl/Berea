@@ -52,10 +52,10 @@ de.GpuSub=Mit Grafikkarte erscheint eine Bibelstelle etwa 1–2 statt 5–8 Seku
 en.GpuSub=With a graphics card a Bible reference appears about 1–2 instead of 5–8 seconds after it is said. The package is downloaded once at the first start. If it does not work, Berea computes on the processor automatically. You can change this later in Settings → Speech recognition.%n%nFound: %1
 de.GpuCpu=Prozessor – läuft auf jedem PC (wenn unsicher, dies wählen)
 en.GpuCpu=Processor – works on every PC (choose this if unsure)
-de.GpuNvidia=Grafikkarte NVIDIA (GeForce GTX/RTX) – lädt ca. 1,2 GB
-en.GpuNvidia=NVIDIA graphics card (GeForce GTX/RTX) – downloads about 1.2 GB
-de.GpuAmd=Grafikkarte AMD Radeon RX 6000/7000 – experimentell, lädt ca. 1 GB
-en.GpuAmd=AMD Radeon RX 6000/7000 graphics card – experimental, downloads about 1 GB
+de.GpuNvidia=Grafikkarte NVIDIA (GeForce GTX/RTX) – lädt ca. 1,3 GB
+en.GpuNvidia=NVIDIA graphics card (GeForce GTX/RTX) – downloads about 1.3 GB
+de.GpuAmd=Grafikkarte AMD Radeon RX 6000/7000 – experimentell, lädt ca. 0,4 GB
+en.GpuAmd=AMD Radeon RX 6000/7000 graphics card – experimental, downloads about 0.4 GB
 de.GpuUnknown=keine Angabe
 en.GpuUnknown=not known
 

@@ -68,8 +68,8 @@ Berea normally computes on the **processor**. That works on every PC; a Bible re
 
 | Graphics card | What is needed |
 |---|---|
-| **NVIDIA** (GeForce GTX 900 and newer, RTX) | Current NVIDIA driver. Berea downloads an add-on package (about 1.2 GB) |
-| **AMD Radeon RX 6000/7000** (*experimental*) | Current AMD driver (Adrenalin). Berea downloads an add-on package (about 1 GB) |
+| **NVIDIA** (GeForce GTX 900 and newer, RTX) | Current NVIDIA driver. Berea downloads an add-on package (about 1.3 GB) |
+| **AMD Radeon RX 6000/7000** (*experimental*) | Current AMD driver (Adrenalin). Berea downloads an add-on package (about 0.4 GB) |
 | Intel, older AMD cards, Mac, Linux | Not possible, Berea computes on the processor |
 
 **How:**

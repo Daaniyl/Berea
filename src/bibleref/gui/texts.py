@@ -136,10 +136,10 @@ T: dict[str, tuple[str, str]] = {
     "gpu_nvidia": ("Grafikkarte NVIDIA", "NVIDIA graphics card"),
     "gpu_amd": ("Grafikkarte AMD (experimentell)", "AMD graphics card (experimental)"),
     "gpu_cpu_item": ("Prozessor – läuft überall", "Processor – works everywhere"),
-    "gpu_nvidia_item": ("Grafikkarte NVIDIA (GeForce GTX/RTX) – Paket ca. 1,2 GB",
-                        "NVIDIA graphics card (GeForce GTX/RTX) – package about 1.2 GB"),
-    "gpu_amd_item": ("Grafikkarte AMD Radeon RX 6000/7000 – experimentell, Paket ca. 1 GB",
-                     "AMD Radeon RX 6000/7000 graphics card – experimental, package about 1 GB"),
+    "gpu_nvidia_item": ("Grafikkarte NVIDIA (GeForce GTX/RTX) – Paket ca. 1,3 GB",
+                        "NVIDIA graphics card (GeForce GTX/RTX) – package about 1.3 GB"),
+    "gpu_amd_item": ("Grafikkarte AMD Radeon RX 6000/7000 – experimentell, Paket ca. 0,4 GB",
+                     "AMD Radeon RX 6000/7000 graphics card – experimental, package about 0.4 GB"),
     "gpu_hint": ("Mit Grafikkarte erscheint eine Stelle etwa 1–2 statt 5–8 Sekunden nach dem Aussprechen. "
                  "Das Paket wird beim nächsten Start einmalig heruntergeladen. Klappt es nicht, rechnet "
                  "Berea automatisch auf dem Prozessor.",

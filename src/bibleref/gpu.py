@@ -36,7 +36,7 @@ REPO = "Daaniyl/Berea"
 MARKER = "paket.txt"                 # first line names the package, so an old one is noticed
 CHOICE_FILE = "grafikkarte.txt"      # written by the Windows installer
 PROBE_ARG = "--grafikkarte-pruefen"
-SIZES = {"nvidia": "1,2 GB", "amd": "1,0 GB"}
+SIZES = {"nvidia": "1,3 GB", "amd": "0,4 GB"}
 
 _active = "cpu"                      # what activate() switched on in this process
 _dll_handles: list = []              # keep os.add_dll_directory() handles alive

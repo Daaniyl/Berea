@@ -72,8 +72,8 @@ Berea rechnet normalerweise auf dem **Prozessor**. Das läuft auf jedem PC; eine
 
 | Grafikkarte | Was nötig ist |
 |---|---|
-| **NVIDIA** (GeForce GTX 900 und neuer, RTX) | Aktueller NVIDIA-Treiber. Berea lädt ein Zusatzpaket (ca. 1,2 GB) |
-| **AMD Radeon RX 6000/7000** (*experimentell*) | Aktueller AMD-Treiber (Adrenalin). Berea lädt ein Zusatzpaket (ca. 1 GB) |
+| **NVIDIA** (GeForce GTX 900 und neuer, RTX) | Aktueller NVIDIA-Treiber. Berea lädt ein Zusatzpaket (ca. 1,3 GB) |
+| **AMD Radeon RX 6000/7000** (*experimentell*) | Aktueller AMD-Treiber (Adrenalin). Berea lädt ein Zusatzpaket (ca. 0,4 GB) |
 | Intel, ältere AMD-Karten, Mac, Linux | Nicht möglich, Berea rechnet auf dem Prozessor |
 
 **So geht es:**

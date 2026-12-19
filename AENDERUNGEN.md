@@ -5,7 +5,7 @@
 - **Grafikkarte (Windows):** Berea kann jetzt auf einer NVIDIA-Grafikkarte rechnen, auf AMD Radeon RX 6000/7000
   *experimentell*. Eine Bibelstelle erscheint dann etwa 1–2 statt 5–8 Sekunden nach dem Aussprechen. Auswahl im
   Installer (erkennt die Karte) oder unter *Einstellungen → Spracherkennung → Rechnen auf*. Das Zusatzpaket
-  (ca. 1–1,2 GB) wird beim nächsten Start einmalig geladen. Klappt es nicht, rechnet Berea auf dem Prozessor.
+  (NVIDIA ca. 1,3 GB, AMD ca. 0,4 GB) wird beim nächsten Start einmalig geladen. Klappt es nicht, rechnet Berea auf dem Prozessor.
 - **Anzeige unten rechts:** „Rechnet auf: Prozessor“ bzw. „Rechnet auf: Grafikkarte (NVIDIA)“, mit dem Grund,
   falls die Grafikkarte nicht nutzbar ist.
 - **Versionsnummer** klein unten rechts in der Statuszeile.
