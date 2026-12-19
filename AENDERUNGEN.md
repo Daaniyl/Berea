@@ -1,5 +1,13 @@
 # Änderungen / Changelog
 
+## 0.9.3 – Beta (Dezember 2026)
+
+- **Online-Bibel-Modus:** Mit einer Online-Bibel in OpenLP (z. B. Luther 2017 über BibleServer) stürzte OpenLP 3.1
+  ab, sobald Berea darin suchte (Fehler in OpenLP). In *Einstellungen → OpenLP → Online-Bibel* sucht Berea nicht
+  mehr in OpenLP, sondern prüft die Stellen selbst und schaltet sie nur live. Mit Probe-Knopf für die Buchnamen.
+  Mit OpenLP 3.1.8 und Online-Bibel nachgestellt und geprüft.
+- In der Liste steht immer nur eine Stelle auf „LIVE“, auch nach einem Neu-Verbinden.
+
 ## 0.9.2 – Beta (Dezember 2026)
 
 - **Fehler behoben (Windows, OpenLP 3.1):** OpenLP stürzte ab, wenn Berea sich verband. OpenLP 3.1 verträgt

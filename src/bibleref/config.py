@@ -36,6 +36,8 @@ class Settings:
     openlp_user: str = ""
     openlp_password: str = ""
     bible: str = ""                    # "" = the one selected in OpenLP
+    online_bible: bool = False         # OpenLP uses an online bible: never search it (OpenLP 3.1 crashes)
+    online_names: str = "en"           # book names sent in that mode: "en" (OpenLP default) or "de"
     # behaviour
     mode: str = "pruefen"              # pruefen | live | ablauf
     threshold: float = 0.85

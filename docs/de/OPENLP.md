@@ -47,6 +47,28 @@ werden angezeigt.
 
 `--live-test` schaltet zum Schluss Johannes 3,16 live. Achtung: Das erscheint auf der Leinwand!
 
+## Online-Bibeln (BibleServer, BibleGateway, Crosswalk)
+
+Lädt OpenLP die Bibel aus dem Internet (z. B. Luther 2017 über BibleServer), **stürzt OpenLP 3.1 ab**, sobald
+ein anderes Programm darin sucht. Das ist ein Fehler in OpenLP (siehe [Fehlerbericht](../openlp-fehlerbericht.md)).
+Für solche Bibeln gibt es in Berea den **Online-Bibel-Modus**:
+
+1. *Einstellungen → OpenLP*: Häkchen bei **„Online-Bibel in OpenLP“** setzen.
+2. **Probe: Johannes 3,16 live zeigen** klicken. Erscheint der Vers in OpenLP, passt alles.
+   Wenn nicht, bei **Buchnamen** „Deutsch“ wählen und die Probe wiederholen. „Deutsch“ braucht ihr nur, wenn in
+   OpenLP unter *Einstellungen → Bibeln* die Buchnamen auf „Programmsprache“ stehen.
+
+In diesem Modus sucht Berea nie in OpenLP. Es prüft die Stellen selbst (gibt es das Kapitel, gibt es so viele
+Verse?) und schickt sie nur zum Live-Schalten. Das macht OpenLP genauso, als hättet ihr die Stelle selbst eingegeben.
+Unterschiede zum normalen Modus:
+
+- Die Prüfung ist etwas großzügiger: Ein Vers, den es knapp nicht gibt (z. B. Vers 20 in einem Kapitel mit
+  18 Versen), wird trotzdem gesendet. OpenLP zeigt dann nichts Neues an.
+- Den Bibeltext seht ihr in OpenLP, nicht in Berea.
+- OpenLP braucht während des Gottesdienstes Internet, um neue Kapitel zu laden.
+
+Mit einer importierten Bibel (z. B. Luther 1912, Schlachter 1951, Elberfelder 1905) braucht ihr diesen Modus nicht.
+
 ## 3. Die drei Modi
 
 Ihr startet sie mit `live` oder `datei` und dem Zusatz `--openlp`:

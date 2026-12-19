@@ -17,7 +17,7 @@ from PySide6.QtCore import QObject, Signal
 from ..config import Settings, model_dir
 from ..detector import Detection, Detector
 from ..openlp import LOST_PREFIX, BibleSetup, OpenLPClient, OpenLPError, calibrate
-from ..presenter import DISMISSED, Presenter, PresenterCallbacks, Suggestion
+from ..presenter import DISMISSED, LIVE, SHOWN, Presenter, PresenterCallbacks, Suggestion
 from .texts import tr
 
 MODEL_SIZES = {"large-v3-turbo": "1,6 GB", "medium": "1,5 GB", "small": "0,5 GB", "base": "150 MB"}
@@ -197,7 +197,11 @@ class Engine(QObject):
         try:
             client = self.client_factory(s)
             client.connect()
-            setup = calibrate(client)
+            if s.online_bible:
+                from ..online import online_setup
+                setup = online_setup(client.bibles()[1], s.online_names)
+            else:
+                setup = calibrate(client)
         except OpenLPError as e:
             if old and str(e).startswith(LOST_PREFIX):   # OpenLP is gone: carry on without it
                 self.presenter = None
@@ -220,11 +224,18 @@ class Engine(QObject):
         if self._offline_warned:
             self._safe(self.warning)(tr("st_openlp_back"))
         self._offline_warned = False
-        self._safe(self.openlp_state)(True, tr("st_openlp_ok", bible=setup.bible, books=len(setup.names)))
+        text = tr("st_openlp_online", bible=setup.bible) if setup.online else \
+            tr("st_openlp_ok", bible=setup.bible, books=len(setup.names))
+        self._safe(self.openlp_state)(True, text)
         return True
 
     def _on_suggestion(self, sug: Suggestion) -> None:
         self._seen[sug.id] = sug
+        if sug.status == LIVE:          # only one is on screen, also across reconnects
+            for other in list(self._seen.values()):
+                if other is not sug and other.status == LIVE:
+                    other.status = SHOWN
+                    self._safe(self.suggestion)(other)
         self._safe(self.suggestion)(sug)
 
     def _presenter_warning(self, msg: str) -> None:

@@ -125,6 +125,21 @@ class SettingsDialog(QDialog):
         self.bible_label = QLabel(tr("bible_openlp"))     # the bible is chosen in OpenLP, not here
         self.bible_label.setWordWrap(True)
         self.bible_label.setObjectName("hint")
+        self.online_box = QCheckBox(tr("online_bible"))
+        self.online_box.setToolTip(tr("online_tip"))
+        self.online_box.setChecked(s.online_bible)
+        self.names_box = QComboBox()
+        for code in ("en", "de"):
+            self.names_box.addItem(tr(f"online_names_{code}"), code)
+        self.names_box.setCurrentIndex(max(self.names_box.findData(s.online_names), 0))
+        self.probe_btn = QPushButton(tr("online_probe"))
+        self.probe_btn.clicked.connect(self.probe_online)
+        online_hint = QLabel(tr("online_tip"))
+        online_hint.setWordWrap(True)
+        online_hint.setObjectName("hint")
+        self.online_box.toggled.connect(lambda on: (self.names_box.setEnabled(on), self.probe_btn.setEnabled(on)))
+        self.names_box.setEnabled(s.online_bible)
+        self.probe_btn.setEnabled(s.online_bible)
         test = QPushButton(tr("test_connection"))
         test.clicked.connect(self.test_connection)
         self.conn_label = QLabel("")
@@ -135,6 +150,10 @@ class SettingsDialog(QDialog):
         form.addRow(tr("user"), self.user_edit)
         form.addRow(tr("password"), self.pass_edit)
         form.addRow(tr("bible"), self.bible_label)
+        form.addRow(self.online_box)
+        form.addRow(online_hint)
+        form.addRow(tr("online_names"), self.names_box)
+        form.addRow(self.probe_btn)
         form.addRow(test)
         form.addRow(self.conn_label)
         return w
@@ -178,7 +197,11 @@ class SettingsDialog(QDialog):
         try:
             client = self.client_factory(s)
             client.connect()
-            setup = calibrate(client)
+            if s.online_bible:                         # never search an online bible (OpenLP 3.1 crashes)
+                from ..online import online_setup
+                setup = online_setup(client.bibles()[1], s.online_names)
+            else:
+                setup = calibrate(client)
         except OpenLPError as e:
             self.conn_label.setText(f"✗ {e}")
             self.conn_label.setStyleSheet("color: #c0392b;")
@@ -186,11 +209,33 @@ class SettingsDialog(QDialog):
         finally:
             QGuiApplication.restoreOverrideCursor()
         self.bible_label.setText(tr("bible_selected", bible=setup.bible))
+        if setup.online:
+            self.conn_label.setText(tr("conn_ok_online", bible=setup.bible))
+            self.conn_label.setStyleSheet("color: #1e8449;")
+            return True
         text = tr("conn_ok", bible=setup.bible, books=len(setup.names))
         if setup.missing:
             text += f"\n! {', '.join(setup.missing)}"
         self.conn_label.setText(text)
         self.conn_label.setStyleSheet("color: #1e8449;")
+        return True
+
+    def probe_online(self) -> bool:
+        """Online bible: put John 3:16 live with the chosen book names (safe: OpenLP does it in its main thread)."""
+        from ..online import online_setup
+        from ..reference import Reference
+        s = self.result_settings()
+        query = online_setup("", s.online_names).query(Reference("John", 3, ((16, 16),)))
+        try:
+            client = self.client_factory(s)
+            client.connect()
+            client.go_live(query)
+        except OpenLPError as e:
+            self.conn_label.setText(f"✗ {e}")
+            self.conn_label.setStyleSheet("color: #c0392b;")
+            return False
+        self.conn_label.setText(tr("online_probe_sent", query=query))
+        self.conn_label.setStyleSheet("")
         return True
 
     def result_settings(self) -> Settings:
@@ -205,6 +250,8 @@ class SettingsDialog(QDialog):
         s.openlp_user = self.user_edit.text().strip()
         s.openlp_password = self.pass_edit.text()
         s.bible = ""                                      # always the bible selected in OpenLP
+        s.online_bible = self.online_box.isChecked()
+        s.online_names = self.names_box.currentData() or "en"
         s.threshold = self.threshold_box.value()
         s.lock_seconds = self.lock_box.value()
         s.protect_other_items = self.protect_box.isChecked()

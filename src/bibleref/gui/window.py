@@ -449,7 +449,7 @@ class MainWindow(QMainWindow):
         self.screen_ref.setVisible(live)
         self.screen_empty.setVisible(not live)
         if live:
-            text = s.text or ""
+            text = s.text or tr("online_text")
             self.screen_verse.setText(text if len(text) <= 260 else text[:257].rsplit(" ", 1)[0] + " …")
             bible = getattr(getattr(self.engine, "setup", None), "bible", "") or ""
             self.screen_ref.setText(s.detection.reference.display() + (f"  ·  {bible}" if bible else ""))
@@ -466,7 +466,7 @@ class MainWindow(QMainWindow):
         else:
             self.ready_label.setText(f'{tr("ready")} · {self._seen_at.get(ready.id, "")[:5]}')
             self.latest_ref.setText(ready.detection.reference.display())
-            text = ready.text or ""
+            text = ready.text or tr("online_text")
             self.latest_text.setText(text if len(text) <= 160 else text[:157].rsplit(" ", 1)[0] + " …")
         self.dismiss_btn.setEnabled(ready is not None)
         _restyle(self.ready_card, empty=ready is None)
@@ -557,9 +557,9 @@ class MainWindow(QMainWindow):
             self.apply_settings(dlg.result_settings())
 
     def apply_settings(self, new: config.Settings) -> None:
-        reconnect = (new.openlp_host, new.openlp_port, new.openlp_user, new.openlp_password, new.bible) != \
-            (self.settings.openlp_host, self.settings.openlp_port, self.settings.openlp_user,
-             self.settings.openlp_password, self.settings.bible)
+        def key(x):
+            return (x.openlp_host, x.openlp_port, x.openlp_user, x.openlp_password, x.online_bible, x.online_names)
+        reconnect = key(new) != key(self.settings)
         theme_changed = new.theme != self.settings.theme
         self.settings = new
         self._fill_modes()

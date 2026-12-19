@@ -138,6 +138,22 @@ T: dict[str, tuple[str, str]] = {
     "bible": ("Bibel:", "Bible:"),
     "bible_openlp": ("Die Bibel, die in OpenLP gewählt ist. Umstellen in OpenLP im Bereich „Bibeln“.",
                      "The bible selected in OpenLP. Change it in OpenLP's \"Bibles\" panel."),
+    "online_bible": ("Online-Bibel in OpenLP (z. B. BibleServer)", "Online bible in OpenLP (e.g. BibleServer)"),
+    "online_tip": ("Für Bibeln, die OpenLP aus dem Internet lädt. Berea sucht dann nicht in OpenLP (OpenLP 3.1 stürzt "
+                   "dabei ab), sondern prüft die Stellen selbst und schaltet sie nur live.",
+                   "For bibles OpenLP downloads from the internet. Berea then does not search in OpenLP (OpenLP 3.1 "
+                   "crashes), it checks references itself and only puts them live."),
+    "online_names": ("Buchnamen:", "Book names:"),
+    "online_names_en": ("Englisch (Standard bei Online-Bibeln)", "English (default for online bibles)"),
+    "online_names_de": ("Deutsch (OpenLP: Buchnamen in Programmsprache)", "German (OpenLP: book names in app language)"),
+    "online_probe": ("Probe: Johannes 3,16 live zeigen", "Try: show John 3:16 live"),
+    "online_probe_sent": ("Gesendet: „{query}“. Steht der Vers jetzt in OpenLP live? Wenn nicht, die andere "
+                          "Einstellung bei „Buchnamen“ wählen.",
+                          "Sent: \"{query}\". Is the verse live in OpenLP now? If not, choose the other book names."),
+    "conn_ok_online": ("✓ Verbunden. Bibel „{bible}“ (Online-Bibel-Modus: Berea prüft die Stellen selbst).",
+                       "✓ Connected. Bible \"{bible}\" (online bible mode: Berea checks references itself)."),
+    "st_openlp_online": ("OpenLP: {bible} (Online-Bibel)", "OpenLP: {bible} (online bible)"),
+    "online_text": ("Den Bibeltext zeigt OpenLP (Online-Bibel).", "OpenLP shows the text (online bible)."),
     "bible_selected": ("„{bible}“ (in OpenLP gewählt; umstellen in OpenLP im Bereich „Bibeln“)",
                        "\"{bible}\" (selected in OpenLP; change it in OpenLP's \"Bibles\" panel)"),
     "test_connection": ("Verbindung testen", "Test connection"),
