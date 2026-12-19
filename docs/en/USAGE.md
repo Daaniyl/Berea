@@ -81,13 +81,21 @@ offered and F9 will not show it. It stays in the list, struck through.
 | replaced | a more precise reference followed |
 | invalid (red) | the bible does not have this verse (usually misheard) |
 | book missing (red) | the selected bible does not contain this book |
-| detected (gold) | OpenLP is not connected. The reference is only listed |
+| detected (gold) | OpenLP was not connected when it was found. Once OpenLP is running, it can still be shown live |
 
 ### Light or dark
 
 The **☀ Light / ☾ Dark** button at the top right switches at once. In a dark tech booth the dark mode is
 easier on the eyes. Under *Settings → Behaviour → Appearance* you can also choose **Automatic**: Berea then
 follows the setting of Windows, macOS or Linux.
+
+### Without OpenLP
+
+Berea also works when OpenLP is not running: it listens, writes the transcript and lists the references.
+This is handy for trying it out or when you want to type the references into OpenLP yourself.
+While Berea is listening, it tries to reach OpenLP every 10 seconds. As soon as OpenLP is running, it connects
+by itself, even if OpenLP was closed and reopened during the service. References found in the meantime can
+then be shown live as usual. Berea shows the notice only once. **Reconnect OpenLP** at the bottom right tries at once.
 
 ## Save the list
 

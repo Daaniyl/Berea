@@ -66,7 +66,7 @@ class Presenter:
     def __init__(self, client: OpenLPClient, setup: BibleSetup, mode: str = "pruefen",
                  callbacks: PresenterCallbacks | None = None, threshold: float = AUTO_THRESHOLD,
                  lock_seconds: float = 8.0, protect_other_items: bool = True,
-                 clock: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], float] = time.monotonic, ids=None):
         if mode not in MODES:
             raise ValueError(f"unknown mode {mode!r}")
         self.client, self.setup, self.mode = client, setup, mode
@@ -76,7 +76,7 @@ class Presenter:
         self.clock = clock
         self.auto_paused = False
         self.suggestions: list[Suggestion] = []
-        self._ids = itertools.count(1)
+        self._ids = ids if ids is not None else itertools.count(1)   # shared after a reconnect
         self._lock = threading.Lock()
         self._last_auto: float | None = None
         self._last_auto_ref = None
@@ -99,6 +99,15 @@ class Presenter:
     def submit(self, detection: Detection) -> None:
         """Hand over a detection (thread-safe; returns immediately when started)."""
         self._call(self.process, detection)
+
+    def adopt(self, detection: Detection, suggestion_id: int, show: bool = False) -> None:
+        """Take over a detection made while OpenLP was not connected, keeping its id
+        (so the interface updates the same row); optionally put it live."""
+        def job():
+            sug = self.process(detection, suggestion_id)
+            if show and sug.usable and sug.status != LIVE:
+                self._manual(sug.id, "live")
+        self._call(job)
 
     def show(self, suggestion_id: int) -> None:
         """Operator: put this suggestion live now."""
@@ -158,8 +167,8 @@ class Presenter:
         with self._lock:
             return next((s for s in self.suggestions if s.id == suggestion_id), None)
 
-    def process(self, d: Detection) -> Suggestion:
-        sug = Suggestion(next(self._ids), d)
+    def process(self, d: Detection, suggestion_id: int | None = None) -> Suggestion:
+        sug = Suggestion(next(self._ids) if suggestion_id is None else suggestion_id, d)
         sug.query = self.setup.query(d.reference)
         if sug.query is None:
             sug.status, sug.note = MISSING_BOOK, f"Das Buch gibt es in der Bibel „{self.setup.bible}“ nicht."

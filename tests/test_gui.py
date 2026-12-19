@@ -327,3 +327,82 @@ def test_settings_dialog_theme(app):
     assert d.theme_box.currentData() == "dunkel"
     d.theme_box.setCurrentIndex(d.theme_box.findData("hell"))
     assert d.result_settings().theme == "hell"
+
+
+class HoldSource(ArraySource):
+    """Plays the sentences at once, then stays "live" with silence until stopped (like a service)."""
+
+    def __init__(self, audio):
+        super().__init__(audio, RATE)
+        self.closed = False
+
+    def read(self):
+        block = super().read()
+        if block is not None:
+            return block
+        if self.closed:
+            return None
+        time.sleep(0.05)
+        return np.zeros(self.block, dtype=np.float32)
+
+    def close(self):
+        self.closed = True
+        super().close()
+
+
+def make_offline_window(app, port):
+    settings = config.Settings(openlp_port=1, mode="pruefen", lock_seconds=0)
+    engine = Engine(source_factory=lambda s, f: HoldSource(audio(len(SENTENCES))),
+                    transcriber_factory=lambda s: FakeTranscriber(SENTENCES),
+                    client_factory=lambda s: OpenLPClient("127.0.0.1", port[0], timeout=1),
+                    vad=energy_vad)
+    engine.retry_seconds = 0.2
+    win = MainWindow(settings, engine, save_settings=False, devices=[])
+    _windows.append(win)
+    return win
+
+
+def test_works_without_openlp_and_connects_later(app):
+    port = [1]                                    # nothing listens here: OpenLP is not running
+    win = make_offline_window(app, port)
+    win.toggle_running()
+    assert wait(app, lambda: win.table.rowCount() >= 3)
+    assert win.engine.running and win.engine.presenter is None
+    assert all("erkannt" in win.table.item(r, 4).text() for r in range(3))
+    time.sleep(1.0)                               # several retries happen meanwhile …
+    app.processEvents()
+    assert win.transcript.toPlainText().count("nicht erreichbar") == 1   # … but only one message
+    with FakeOpenLP() as fake:                    # OpenLP is started during the service
+        port[0] = fake.port
+        assert wait(app, lambda: win.engine.presenter is not None and "Luther 2017" in win.openlp_label.text())
+        assert "wieder verbunden" in win.transcript.toPlainText()
+        assert win.latest_btn.isEnabled()
+        win.table.selectRow(1)                    # Röm 8,28–30, found while OpenLP was off
+        win.show_selected()
+        assert wait(app, lambda: fake.live_calls == ["Römer 8:28-30"])
+        assert wait(app, lambda: "LIVE" in win.table.item(1, 4).text())
+        assert win.table.rowCount() == 3          # the same row, no duplicate
+        win.engine.shutdown()
+        win.close()
+
+
+def test_openlp_closed_during_service(app):
+    port = [1]
+    with FakeOpenLP() as fake:
+        port[0] = fake.port
+        win = make_offline_window(app, port)
+        win.toggle_running()
+        assert wait(app, lambda: win.table.rowCount() >= 3 and win.engine.presenter is not None)
+    win.table.selectRow(2)                        # OpenLP is gone now
+    win.show_selected()
+    assert wait(app, lambda: win.engine.presenter is None and "verloren" in win.transcript.toPlainText()), \
+        win.transcript.toPlainText()[-600:]
+    assert win.engine.running and not win.latest_btn.isEnabled()
+    with FakeOpenLP() as fake2:                   # OpenLP is started again
+        port[0] = fake2.port
+        assert wait(app, lambda: win.engine.presenter is not None)
+        win.table.selectRow(2)                    # Joh 3,16
+        win.show_selected()
+        assert wait(app, lambda: fake2.live_calls == ["Johannes 3:16"])
+        win.engine.shutdown()
+        win.close()

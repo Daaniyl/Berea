@@ -1,5 +1,13 @@
 # Änderungen / Changelog
 
+## 0.9.1 – Beta (Dezember 2026)
+
+- **Fehler behoben (macOS):** Berea öffnete beim Start immer neue Fenster, sobald das Sprachmodell geladen
+  wurde. Der Selbsttest jedes Pakets prüft das jetzt mit.
+- **Ohne OpenLP:** Berea hört zu und listet die Stellen auf, auch wenn OpenLP nicht läuft. Es verbindet sich
+  von selbst, sobald OpenLP gestartet wird, auch nachdem OpenLP mitten im Gottesdienst geschlossen wurde.
+  Stellen von vorher lassen sich danach live zeigen. Der Hinweis „nicht erreichbar“ erscheint nur einmal.
+
 ## 0.9.0 – Beta (Dezember 2026)
 
 Erste vollständige Version für den Test in Gemeinden.
