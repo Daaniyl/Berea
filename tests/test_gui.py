@@ -185,11 +185,11 @@ def test_settings_dialog(app):
         dlg.device_box.setCurrentIndex(2)                       # Line-In: 2 channels
         assert dlg.channel_box.count() == 3 and "links" in dlg.channel_box.itemText(1)
         assert dlg.test_connection()
-        assert dlg.bible_box.findData("Elberfelder") >= 0
-        dlg.bible_box.setCurrentIndex(dlg.bible_box.findData("Elberfelder"))
+        assert "Luther 2017" in dlg.bible_label.text()
         dlg.model_box.setCurrentIndex(dlg.model_box.findData("small"))
         r = dlg.result_settings()
-        assert (r.device, r.device_name, r.channel, r.bible, r.model) == (1, "Line-In", 0, "Elberfelder", "small")
+        assert (r.device, r.device_name, r.channel, r.bible, r.model) == (1, "Line-In", 0, "", "small")
+        assert fake.selected == "Luther 2017"                   # Berea never switches OpenLP's bible
         dlg.port_box.setValue(1)
         assert not dlg.test_connection() and "Keine Verbindung" in dlg.conn_label.text()
         dlg.deleteLater()

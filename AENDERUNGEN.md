@@ -1,5 +1,15 @@
 # Änderungen / Changelog
 
+## 0.9.2 – Beta (Dezember 2026)
+
+- **Fehler behoben (Windows, OpenLP 3.1):** OpenLP stürzte ab, wenn Berea sich verband. OpenLP 3.1 verträgt
+  keine zwei Bibel-Anfragen gleichzeitig (z. B. „Verbindung testen“ in den Einstellungen, während Berea schon
+  verbunden war). Berea schickt jetzt immer nur eine Anfrage auf einmal. Mit OpenLP 3.1.8 nachgestellt und geprüft.
+- **Bibel wird in OpenLP gewählt:** Berea stellt die Bibel nicht mehr selbst um, weil OpenLP dabei seine
+  Auswahllisten aus dem falschen Programmteil ändert. In den Einstellungen steht jetzt, welche Bibel in OpenLP
+  gewählt ist.
+- Beim Neu-Verbinden geht keine Stelle mehr verloren, die genau in diesem Moment erkannt wurde.
+
 ## 0.9.1 – Beta (Dezember 2026)
 
 - **Fehler behoben (macOS):** Berea öffnete beim Start immer neue Fenster, sobald das Sprachmodell geladen

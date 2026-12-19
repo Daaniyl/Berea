@@ -122,11 +122,9 @@ class SettingsDialog(QDialog):
         self.user_edit = QLineEdit(s.openlp_user)
         self.pass_edit = QLineEdit(s.openlp_password)
         self.pass_edit.setEchoMode(QLineEdit.EchoMode.Password)
-        self.bible_box = QComboBox()
-        self.bible_box.addItem(tr("bible_openlp"), "")
-        if s.bible:
-            self.bible_box.addItem(s.bible, s.bible)
-            self.bible_box.setCurrentIndex(1)
+        self.bible_label = QLabel(tr("bible_openlp"))     # the bible is chosen in OpenLP, not here
+        self.bible_label.setWordWrap(True)
+        self.bible_label.setObjectName("hint")
         test = QPushButton(tr("test_connection"))
         test.clicked.connect(self.test_connection)
         self.conn_label = QLabel("")
@@ -136,7 +134,7 @@ class SettingsDialog(QDialog):
         form.addRow(tr("port"), self.port_box)
         form.addRow(tr("user"), self.user_edit)
         form.addRow(tr("password"), self.pass_edit)
-        form.addRow(tr("bible"), self.bible_box)
+        form.addRow(tr("bible"), self.bible_label)
         form.addRow(test)
         form.addRow(self.conn_label)
         return w
@@ -180,20 +178,14 @@ class SettingsDialog(QDialog):
         try:
             client = self.client_factory(s)
             client.connect()
-            bibles, selected = client.bibles()
-            setup = calibrate(client, s.bible or None)
+            setup = calibrate(client)
         except OpenLPError as e:
             self.conn_label.setText(f"✗ {e}")
             self.conn_label.setStyleSheet("color: #c0392b;")
             return False
         finally:
             QGuiApplication.restoreOverrideCursor()
-        current = self.bible_box.currentData()
-        self.bible_box.clear()
-        self.bible_box.addItem(tr("bible_openlp") + f" ({selected})", "")
-        for b in bibles:
-            self.bible_box.addItem(b, b)
-        self.bible_box.setCurrentIndex(max(self.bible_box.findData(current), 0))
+        self.bible_label.setText(tr("bible_selected", bible=setup.bible))
         text = tr("conn_ok", bible=setup.bible, books=len(setup.names))
         if setup.missing:
             text += f"\n! {', '.join(setup.missing)}"
@@ -212,7 +204,7 @@ class SettingsDialog(QDialog):
         s.openlp_port = self.port_box.value()
         s.openlp_user = self.user_edit.text().strip()
         s.openlp_password = self.pass_edit.text()
-        s.bible = self.bible_box.currentData() or ""
+        s.bible = ""                                      # always the bible selected in OpenLP
         s.threshold = self.threshold_box.value()
         s.lock_seconds = self.lock_box.value()
         s.protect_other_items = self.protect_box.isChecked()

@@ -14,7 +14,9 @@ OpenLP itself is not modified and needs no extra software.
 3. **Password** (recommended if OpenLP can be reached on the church network): on the same page,
    turn on user authentication and set a user name and password.
 4. **Bible:** at least one bible must be imported. The application uses the bible selected
-   as "primary bible" in OpenLP. Use `--bibel` to choose another one.
+   as "primary bible" in OpenLP. To use another translation, select it **in OpenLP** ("Bibles"
+   panel). Berea does not switch the bible itself, because OpenLP can crash when it does.
+   `--bibel` only checks that the right bible is selected.
 5. How verses look on screen (one verse per slide, verse numbers, theme) is set in OpenLP as usual.
    The application does not change any of it.
 

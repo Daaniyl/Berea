@@ -14,7 +14,9 @@ OpenLP selbst wird nicht verändert und braucht keine Zusatzprogramme.
 3. **Passwort (empfohlen, wenn OpenLP im Gemeindenetz erreichbar ist):** Im gleichen Dialog
    „Benutzer-Authentifizierung“ einschalten und Benutzername und Passwort setzen.
 4. **Bibel:** Mindestens eine Bibel muss in OpenLP importiert sein. Die Anwendung nimmt die
-   Bibel, die in OpenLP als „primäre Bibel“ gewählt ist. Mit `--bibel` könnt ihr eine andere wählen.
+   Bibel, die in OpenLP als „primäre Bibel“ gewählt ist. Eine andere Übersetzung wählt ihr **in OpenLP**
+   (Bereich „Bibeln“). Berea stellt die Bibel nicht selbst um, weil OpenLP dabei abstürzen kann.
+   `--bibel` prüft nur, ob die richtige Bibel gewählt ist.
 5. Wie die Verse auf der Leinwand aussehen (ein Vers pro Folie, Versnummern, Design), stellt ihr
    wie gewohnt in OpenLP ein. Die Anwendung ändert daran nichts.
 

@@ -29,7 +29,7 @@ Programme-Ordner bzw. dem entpackten Ordner starten.
 |---|---|
 | Audio | Audioeingang und Kanal, z. B. „Line-In, Kanal 1 (links)“ oder ein X-USB-Kanal. Siehe [Audio & X32](AUDIO.md) |
 | Spracherkennung | Modell: `large-v3-turbo` (beste Erkennung) oder `small` für schwache Rechner |
-| OpenLP | Adresse (gleicher Rechner: `127.0.0.1`), Port 4316, ggf. Benutzer und Passwort. Mit **Verbindung testen** prüfen und dann die Bibel wählen. Siehe [OpenLP-Anbindung](OPENLP.md) |
+| OpenLP | Adresse (gleicher Rechner: `127.0.0.1`), Port 4316, ggf. Benutzer und Passwort. Mit **Verbindung testen** prüfen. Die Bibel wählt ihr in OpenLP, Berea zeigt an, welche gewählt ist. Siehe [OpenLP-Anbindung](OPENLP.md) |
 | Verhalten | Mindest-Sicherheit für die Automatik, Sperrzeit, ob Lieder überblendet werden dürfen, Sprache der Oberfläche |
 
 ![Einstellungen](../bilder/einstellungen-audio.png)

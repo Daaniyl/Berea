@@ -90,11 +90,21 @@ class Presenter:
         self._thread = threading.Thread(target=self._work, name="openlp", daemon=True)
         self._thread.start()
 
-    def stop(self, timeout: float = 5.0) -> None:
+    def stop(self, timeout: float = 5.0) -> list:
+        """Stop the worker. Returns the detections that were still waiting (submitted too late),
+        so a new connection can take them over instead of losing them."""
         if self._thread:
             self._jobs.put(None)
             self._thread.join(timeout)
             self._thread = None
+        left = []
+        while True:
+            try:
+                job = self._jobs.get_nowait()
+            except queue.Empty:
+                return left
+            if job and job[0] == self.process:
+                left.append(job[1][0])
 
     def submit(self, detection: Detection) -> None:
         """Hand over a detection (thread-safe; returns immediately when started)."""
