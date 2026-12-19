@@ -80,13 +80,32 @@ def _checks(model: str | None):
         tr.transcribe(Utterance(np.zeros(16000, dtype=np.float32), 0.0, 1.0))
         return f"Modell „{model}“ geladen und gerechnet in {time.monotonic() - t0:.0f} s (CTranslate2 {ctranslate2.__version__})"
 
+    def helper_process():
+        # macOS starts multiprocessing helpers with this program's own file. The packaged
+        # program must run the helper and quit, not open another window (bug in 0.9.0).
+        if not getattr(sys, "frozen", False) or sys.platform == "win32":
+            return "nicht nötig"
+        import os
+        import subprocess
+        r, w = os.pipe()
+        os.close(w)                                  # helper reads until end of pipe, then quits
+        try:
+            proc = subprocess.run([sys.executable, "-B", "-S", "-I", "-c",
+                                   f"from multiprocessing.resource_tracker import main;main({r})"],
+                                  pass_fds=(r,), stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            raise AssertionError("Hilfsprozess startet das Programm erneut (Fenster öffnet sich)") from None
+        finally:
+            os.close(r)
+        return f"Hilfsprozess beendet sich sofort (Code {proc.returncode})"
+
     def folders():
         from .. import config
         kind = "portabel" if config.is_portable() else "installiert"
         return f"{config.data_dir()} ({kind}), Modelle: {config.model_dir() or 'Standard-Cache'}"
 
     checks = [("Datenordner", folders), ("Erkennung", detection), ("Oberfläche", qt), ("Audiogeräte", audio_devices),
-              ("Audiodateien", decode), ("Sprechpausen", vad)]
+              ("Audiodateien", decode), ("Sprechpausen", vad), ("Hilfsprozesse", helper_process)]
     if model:
         checks.append(("Spracherkennung", whisper))
     return checks

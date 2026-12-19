@@ -16,12 +16,13 @@ from PySide6.QtCore import QObject, Signal
 
 from ..config import Settings, model_dir
 from ..detector import Detection, Detector
-from ..openlp import BibleSetup, OpenLPClient, OpenLPError, calibrate
+from ..openlp import LOST_PREFIX, BibleSetup, OpenLPClient, OpenLPError, calibrate
 from ..presenter import DISMISSED, Presenter, PresenterCallbacks, Suggestion
 from .texts import tr
 
 MODEL_SIZES = {"large-v3-turbo": "1,6 GB", "medium": "1,5 GB", "small": "0,5 GB", "base": "150 MB"}
 DETECTED = "erkannt"   # status of a suggestion when OpenLP is not connected
+RETRY_SECONDS = 10.0   # while listening without OpenLP: try to connect this often
 
 
 def default_source(settings: Settings, file: str | None):
@@ -80,11 +81,16 @@ class Engine(QObject):
         self.running = False
         self._transcriber = None
         self._transcriber_key = None
-        self._ids = itertools.count(100000)       # ids for suggestions made without OpenLP
+        self._ids = itertools.count(1)       # one numbering for all suggestions, with or without OpenLP
         self._local: dict[int, Suggestion] = {}
+        self._seen: dict[int, Suggestion] = {}    # every suggestion of every OpenLP connection
         self._paused = False
         self._starter: threading.Thread | None = None
         self._closed = False                 # after shutdown(): worker threads must not touch Qt any more
+        self.retry_seconds = RETRY_SECONDS
+        self._connect_lock = threading.Lock()
+        self._offline_warned = False         # "OpenLP not reachable" is said once, not every retry
+        self._watch: threading.Thread | None = None
 
     # ------------------------------------------------------------------ control (GUI thread)
 
@@ -93,9 +99,13 @@ class Engine(QObject):
             return                       # still running, or a cancelled start is still loading the model
         self.settings = settings
         self.running = True
+        self._offline_warned = False
         self.running_changed.emit(True)
         self._starter = threading.Thread(target=self._startup, args=(file,), name="start", daemon=True)
         self._starter.start()
+        if not (self._watch and self._watch.is_alive()):
+            self._watch = threading.Thread(target=self._keep_connected, name="openlp-watch", daemon=True)
+            self._watch.start()
 
     def stop(self) -> None:
         if self.pipeline:
@@ -121,6 +131,7 @@ class Engine(QObject):
         return emit
 
     def reconnect(self) -> None:
+        self._offline_warned = False         # the operator asked: report the result again
         threading.Thread(target=self._connect, name="openlp-connect", daemon=True).start()
 
     def apply_settings(self, settings: Settings) -> None:
@@ -143,8 +154,16 @@ class Engine(QObject):
             self.presenter.auto_paused = paused
 
     def show(self, suggestion_id: int) -> None:
-        if self.presenter:
-            self.presenter.show(suggestion_id)
+        p = self.presenter
+        if not p:
+            return
+        known = self._local.get(suggestion_id) or self._seen.get(suggestion_id)
+        if p.get(suggestion_id) is None and known is not None:
+            # Found while OpenLP was off (or before it was restarted): check it in the bible, then show it.
+            self._local.pop(suggestion_id, None)
+            p.adopt(known.detection, suggestion_id, show=True)
+        else:
+            p.show(suggestion_id)
 
     def show_latest(self) -> None:
         if self.presenter:
@@ -164,35 +183,79 @@ class Engine(QObject):
 
     # ------------------------------------------------------------------ worker side
 
-    def _connect(self) -> bool:
+    def _connect(self, only_if_missing: bool = False) -> bool:
+        with self._connect_lock:          # watchdog and "reconnect" button must not race
+            if only_if_missing and self.presenter is not None:
+                return True
+            return self._connect_locked()
+
+    def _connect_locked(self) -> bool:
         s = self.settings
-        self.status.emit(tr("st_connecting"))
+        if not self._offline_warned:
+            self._safe(self.status)(tr("st_connecting"))
         old = self.presenter
         try:
             client = self.client_factory(s)
             client.connect()
             setup = calibrate(client, s.bible or None)
         except OpenLPError as e:
-            self.openlp_state.emit(False, str(e))
-            self.warning.emit(f"{tr('st_openlp_failed')} {e}")
+            if old and str(e).startswith(LOST_PREFIX):   # OpenLP is gone: carry on without it
+                self.presenter = None
+                old.stop()
+            self._safe(self.openlp_state)(False, str(e))
+            if not self._offline_warned:
+                self._offline_warned = True
+                self._safe(self.warning)(f"{tr('st_openlp_failed')} {e}")
             return False
         presenter = Presenter(client, setup, s.mode,
-                              PresenterCallbacks(self._safe(self.suggestion), self._safe(self.warning)),
+                              PresenterCallbacks(self._on_suggestion, self._presenter_warning),
                               threshold=s.threshold, lock_seconds=s.lock_seconds,
-                              protect_other_items=s.protect_other_items)
+                              protect_other_items=s.protect_other_items, ids=self._ids)
         presenter.auto_paused = self._paused
         presenter.start()
         self.setup, self.presenter = setup, presenter
         if old:
             old.stop()
-        self.openlp_state.emit(True, tr("st_openlp_ok", bible=setup.bible, books=len(setup.names)))
+        if self._offline_warned:
+            self._safe(self.warning)(tr("st_openlp_back"))
+        self._offline_warned = False
+        self._safe(self.openlp_state)(True, tr("st_openlp_ok", bible=setup.bible, books=len(setup.names)))
         return True
+
+    def _on_suggestion(self, sug: Suggestion) -> None:
+        self._seen[sug.id] = sug
+        self._safe(self.suggestion)(sug)
+
+    def _presenter_warning(self, msg: str) -> None:
+        """OpenLP was closed during the service: carry on without it and reconnect later."""
+        if msg.startswith(LOST_PREFIX):
+            if self._offline_warned:
+                return
+            self._offline_warned = True
+            p, self.presenter = self.presenter, None
+            if p:
+                threading.Thread(target=p.stop, name="openlp-stop", daemon=True).start()
+            self._safe(self.openlp_state)(False, msg)
+            self._safe(self.warning)(f"{tr('st_openlp_lost')} {msg}")
+        else:
+            self._safe(self.warning)(msg)
+
+    def _keep_connected(self) -> None:
+        """While listening: connect to OpenLP as soon as it is running (also after it was closed)."""
+        while not self._closed and self.running:
+            deadline = time.monotonic() + self.retry_seconds
+            while time.monotonic() < deadline and not self._closed and self.running:
+                time.sleep(0.1)
+            if self._closed or not self.running:
+                return
+            if self.presenter is None:
+                self._connect(only_if_missing=True)
 
     def _startup(self, file: str | None) -> None:
         s = self.settings
         try:
             if self.presenter is None:
-                self._connect()
+                self._connect(only_if_missing=True)
             key = (s.model, s.language, s.threads)
             if self._transcriber is None or self._transcriber_key != key:
                 self.status.emit(tr("st_loading_model", model=s.model, size=MODEL_SIZES.get(s.model, "?")))

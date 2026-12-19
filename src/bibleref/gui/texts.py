@@ -58,8 +58,16 @@ T: dict[str, tuple[str, str]] = {
     "st_connecting": ("Verbinde mit OpenLP …", "Connecting to OpenLP …"),
     "st_openlp_ok": ("OpenLP: {bible} ({books} Bücher)", "OpenLP: {bible} ({books} books)"),
     "st_openlp_off": ("OpenLP: nicht verbunden", "OpenLP: not connected"),
-    "st_openlp_failed": ("OpenLP nicht erreichbar – Stellen werden nur angezeigt.",
-                         "OpenLP not reachable – references are only listed."),
+    "st_openlp_failed": ("OpenLP ist nicht erreichbar. Berea hört trotzdem zu und listet die Stellen auf; "
+                         "sobald OpenLP läuft, verbindet es sich von selbst.",
+                         "OpenLP is not reachable. Berea keeps listening and lists the references; "
+                         "it connects by itself as soon as OpenLP is running."),
+    "st_openlp_lost": ("Verbindung zu OpenLP verloren. Berea hört weiter zu und verbindet sich wieder, "
+                       "sobald OpenLP läuft.",
+                       "Lost the connection to OpenLP. Berea keeps listening and reconnects as soon as "
+                       "OpenLP is running."),
+    "st_openlp_back": ("OpenLP ist wieder verbunden. Stellen von vorher lassen sich jetzt auch live zeigen.",
+                       "OpenLP is connected again. Earlier references can now be shown live too."),
     "st_loading_model": ("Lade Sprachmodell „{model}“ … (beim ersten Mal Download, ca. {size})",
                          "Loading speech model “{model}” … (first time: download, about {size})"),
     "st_listening": ("Höre zu: {device}", "Listening: {device}"),

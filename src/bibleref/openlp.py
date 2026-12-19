@@ -29,6 +29,9 @@ from .reference import OPEN, Reference
 DEFAULT_PORT = 4316
 
 
+LOST_PREFIX = "Keine Verbindung zu OpenLP"   # start of the message when OpenLP is not running
+
+
 class OpenLPError(Exception):
     """A problem talking to OpenLP. The message is meant for the user (German)."""
 
@@ -106,7 +109,7 @@ class OpenLPClient:
         except (urllib.error.URLError, OSError) as e:
             reason = getattr(e, "reason", e)
             raise OpenLPError(
-                f"Keine Verbindung zu OpenLP ({self.address}): {reason}. "
+                f"{LOST_PREFIX} ({self.address}): {reason}. "
                 "Läuft OpenLP? Ist unter Einstellungen → Fernsteuerung die Schnittstelle aktiv? "
                 "Stimmen Adresse und Port, blockiert eine Firewall?") from None
 

@@ -89,7 +89,7 @@ weiterhin.
 | ersetzt | eine genauere Angabe folgte („1Kor 13“ → „1Kor 13,7“) |
 | ungültig (rot) | die Bibel kennt den Vers nicht, meist ein Hörfehler |
 | Buch fehlt (rot) | das Buch ist in der gewählten Bibel nicht enthalten |
-| erkannt (gold) | OpenLP ist nicht verbunden. Die Stelle wird nur angezeigt |
+| erkannt (gold) | OpenLP war beim Erkennen nicht verbunden. Sobald OpenLP läuft, lässt sich die Stelle trotzdem live zeigen |
 
 ### Hell oder dunkel
 
@@ -99,8 +99,16 @@ Dunkelmodus angenehmer. Unter *Einstellungen → Verhalten → Darstellung* läs
 
 ### Unten
 
-- **Statuszeile**: Audioeingang, Verzögerung (Satzende bis Erkennung), Verbindung zu OpenLP. Ist die
-  Verbindung verloren gegangen (z. B. weil OpenLP neu gestartet wurde): **OpenLP neu verbinden** klicken.
+- **Statuszeile**: Audioeingang, Verzögerung (Satzende bis Erkennung), Verbindung zu OpenLP.
+
+### Ohne OpenLP
+
+Berea funktioniert auch, wenn OpenLP nicht läuft: Es hört zu, schreibt mit und listet die erkannten Stellen
+auf. Das ist praktisch zum Ausprobieren oder wenn ihr die Stellen von Hand in OpenLP eingeben wollt.
+Während Berea zuhört, versucht es alle 10 Sekunden, OpenLP zu erreichen. Sobald OpenLP läuft, verbindet es
+sich von selbst, auch wenn OpenLP mitten im Gottesdienst geschlossen und wieder geöffnet wurde. Stellen, die
+in der Zwischenzeit erkannt wurden, lassen sich dann ganz normal live zeigen. Den Hinweis dazu zeigt Berea
+nur einmal an. **OpenLP neu verbinden** unten rechts versucht es sofort.
 
 ## Liste speichern
 
