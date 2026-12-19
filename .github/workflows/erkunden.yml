@@ -1,0 +1,38 @@
+name: Erkunden (vorübergehend)
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/erkunden.yml"]
+jobs:
+  win:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Releases CTranslate2
+        shell: bash
+        run: |
+          gh api "repos/OpenNMT/CTranslate2/releases?per_page=3" --jq '.[] | "== " + .tag_name, (.assets[] | "\(.name) \(.size)")'
+      - name: ROCm-Rad ansehen
+        shell: bash
+        run: |
+          tag=$(gh api repos/OpenNMT/CTranslate2/releases/latest --jq .tag_name)
+          name=$(gh api repos/OpenNMT/CTranslate2/releases/latest --jq '.assets[].name' | grep -i -E 'cp312' | grep -i -E 'win' | head -1)
+          echo "Tag $tag, Datei $name"
+          gh release download "$tag" -R OpenNMT/CTranslate2 -p "$name" -D rocm
+          python -c "import zipfile,glob; z=zipfile.ZipFile(glob.glob('rocm/*')[0]); [print(i.filename, i.file_size) for i in z.infolist()]"
+      - name: Normales Rad + NVIDIA-Räder
+        shell: bash
+        run: |
+          pip download ctranslate2 --no-deps -d ct2 --only-binary=:all:
+          python -c "import zipfile,glob; z=zipfile.ZipFile(glob.glob('ct2/*')[0]); [print(i.filename, i.file_size) for i in z.infolist()]"
+          pip download nvidia-cublas-cu12 "nvidia-cudnn-cu12==9.*" --no-deps -d nv --only-binary=:all: --platform win_amd64
+          ls -la nv
+          python -c "import zipfile,glob
+          for w in glob.glob('nv/*'):
+            for i in zipfile.ZipFile(w).infolist():
+              if i.filename.endswith('.dll'): print(i.filename, i.file_size)"
+          cd ct2 && python -m zipfile -e *.whl x && strings x/ctranslate2/*.dll | grep -i -E "cudnn64|cublas64|cublasLt|amdhip|rocblas|hipblas" | sort -u | head
