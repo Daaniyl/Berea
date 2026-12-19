@@ -19,11 +19,15 @@ jobs:
       - name: ROCm-Rad ansehen
         shell: bash
         run: |
-          tag=$(gh api repos/OpenNMT/CTranslate2/releases/latest --jq .tag_name)
-          name=$(gh api repos/OpenNMT/CTranslate2/releases/latest --jq '.assets[].name' | grep -i -E 'cp312' | grep -i -E 'win' | head -1)
-          echo "Tag $tag, Datei $name"
-          gh release download "$tag" -R OpenNMT/CTranslate2 -p "$name" -D rocm
-          python -c "import zipfile,glob; z=zipfile.ZipFile(glob.glob('rocm/*')[0]); [print(i.filename, i.file_size) for i in z.infolist()]"
+          gh release download v4.9.4 -R OpenNMT/CTranslate2 -p "rocm-python-wheels-Windows.zip" -D rocm
+          cd rocm && python -m zipfile -l rocm-python-wheels-Windows.zip
+          python -m zipfile -e rocm-python-wheels-Windows.zip x
+          w=$(find x -name "*cp312*win*.whl" | head -1); echo "RAD $w"
+          python -c "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); [print(i.filename, i.file_size) for i in z.infolist()]" "$w"
+          python -m zipfile -e "$w" r
+          cat r/ctranslate2/__init__.py | head -60
+          for f in r/ctranslate2/*.dll r/ctranslate2/*.pyd; do echo "== $f"; strings "$f" | grep -i -E "^[a-z0-9_]+\.dll$" | sort -u | head -30; done
+        continue-on-error: true
       - name: Normales Rad + NVIDIA-Räder
         shell: bash
         run: |
