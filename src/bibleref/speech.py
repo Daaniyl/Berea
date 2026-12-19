@@ -9,6 +9,7 @@ Two VADs: Silero (bundled with faster-whisper, good with music/noise) and a simp
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass
 from typing import Callable
@@ -16,6 +17,8 @@ from typing import Callable
 import numpy as np
 
 from .audio import TARGET_RATE
+
+log = logging.getLogger(__name__)
 
 SpeechRegions = list[tuple[int, int]]           # (start_sample, end_sample)
 Vad = Callable[[np.ndarray], SpeechRegions]
@@ -200,15 +203,46 @@ class Transcript:
 
 
 class WhisperTranscriber:
+    """faster-whisper. ``device="auto"`` uses an NVIDIA graphics card only if it really works:
+    the packages do not contain NVIDIA's CUDA libraries (cuBLAS, cuDNN), so on a PC with an
+    NVIDIA card the model would load but fail at the first sentence ("cublas64_12.dll not found").
+    A short test run decides; on any error Berea computes on the processor."""
+
     def __init__(self, model: str = "large-v3-turbo", language: str = "de", device: str = "auto",
                  compute_type: str = "int8", threads: int = 0, model_dir: str | None = None,
                  prompt: str | None = PROMPT_DE, beam_size: int = 5):
-        from faster_whisper import WhisperModel
-
         self.language, self.prompt, self.beam_size = language, prompt, beam_size
-        self.model = WhisperModel(model, device=device, compute_type=compute_type, cpu_threads=threads,
-                                  download_root=model_dir)
+        self._args = dict(model=model, compute_type=compute_type, threads=threads, model_dir=model_dir)
+        self.device = "cpu"
+        self.gpu_error: str | None = None          # why the graphics card is not used (for the log)
+        if device in ("auto", "cuda") and _cuda_devices() > 0:
+            try:
+                self.model = self._load("cuda")
+                self._warm_up()
+                self.device = "cuda"
+            except Exception as e:  # noqa: BLE001 – missing CUDA DLLs, driver too old, out of memory …
+                self.gpu_error = f"{type(e).__name__}: {e}"
+                log.warning("Grafikkarte nicht nutzbar, rechne auf dem Prozessor: %s", self.gpu_error)
+        if self.device == "cpu":
+            self.model = self._load("cpu")
         self._previous = ""
+
+    def _load(self, device: str):
+        from faster_whisper import WhisperModel
+        a = self._args
+        return WhisperModel(a["model"], device=device, compute_type=a["compute_type"], cpu_threads=a["threads"],
+                            download_root=a["model_dir"])
+
+    def _warm_up(self) -> None:
+        import numpy as np
+        segments, _ = self.model.transcribe(np.zeros(16000, dtype=np.float32), language=self.language,
+                                            beam_size=1, without_timestamps=True)
+        list(segments)                              # the work (and a CUDA error) happens here
+
+    def _fall_back_to_cpu(self, error: Exception) -> None:
+        self.gpu_error = f"{type(error).__name__}: {error}"
+        log.warning("Grafikkarte fiel aus, rechne ab jetzt auf dem Prozessor: %s", self.gpu_error)
+        self.model, self.device = self._load("cpu"), "cpu"
 
     def transcribe(self, u: Utterance) -> Transcript:
         import time
@@ -216,9 +250,13 @@ class WhisperTranscriber:
         t0 = time.monotonic()
         # The end of the previous sentence helps Whisper continue consistently (names, spelling).
         prompt = " ".join(x for x in (self.prompt, self._previous[-200:]) if x) or None
-        segments, _info = self.model.transcribe(
-            u.audio, language=self.language, beam_size=self.beam_size, vad_filter=False,
-            initial_prompt=prompt, condition_on_previous_text=False, without_timestamps=True)
+        try:
+            segments = self._segments(u.audio, prompt)
+        except Exception as e:  # noqa: BLE001
+            if self.device != "cuda":
+                raise
+            self._fall_back_to_cpu(e)
+            segments = self._segments(u.audio, prompt)
         parts = []
         for s in segments:
             if s.no_speech_prob > 0.6 and s.avg_logprob < -1.0:
@@ -230,3 +268,17 @@ class WhisperTranscriber:
         if text:
             self._previous = text
         return Transcript(text, u.start, u.end, time.monotonic() - t0)
+
+    def _segments(self, audio, prompt):
+        segments, _info = self.model.transcribe(
+            audio, language=self.language, beam_size=self.beam_size, vad_filter=False,
+            initial_prompt=prompt, condition_on_previous_text=False, without_timestamps=True)
+        return list(segments)                       # compute now, so errors are caught here
+
+
+def _cuda_devices() -> int:
+    try:
+        import ctranslate2
+        return ctranslate2.get_cuda_device_count()
+    except Exception:  # noqa: BLE001
+        return 0

@@ -1,6 +1,6 @@
 """Erkennung gesprochener Bibelstellen / detection of spoken Bible references."""
 
-__version__ = "0.9.3"
+__version__ = "0.9.4"
 # Name shown to users and used for the packages (file name: APP_FILE in packaging/build.py
 # and packaging/bibleref.spec). After Acts 17:11: the Bereans "examined the Scriptures daily".
 APP_NAME = "Berea"

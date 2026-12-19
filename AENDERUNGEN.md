@@ -1,5 +1,12 @@
 # Änderungen / Changelog
 
+## 0.9.4 – Beta (Dezember 2026)
+
+- **Fehler behoben (Windows mit NVIDIA-Grafikkarte):** Die Spracherkennung brach mit „cublas64_12.dll is not found“
+  ab. Sie wollte automatisch auf der Grafikkarte rechnen, deren Zusatzdateien (CUDA) aber nicht im Paket sind.
+  Berea prüft die Grafikkarte jetzt beim Start mit einem kurzen Probelauf und rechnet sonst auf dem Prozessor,
+  auch wenn die Grafikkarte erst später ausfällt.
+
 ## 0.9.3 – Beta (Dezember 2026)
 
 - **Online-Bibel-Modus:** Mit einer Online-Bibel in OpenLP (z. B. Luther 2017 über BibleServer) stürzte OpenLP 3.1
