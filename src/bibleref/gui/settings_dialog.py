@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import sys
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
@@ -10,6 +11,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QHBoxLayout, QLabel, QLineEdit, QPushButton, QSpinBox, QTabWidget, QVBoxLayout,
                                QWidget)
 
+from .. import gpu
 from ..config import Settings
 from ..openlp import OpenLPError, calibrate
 from .engine import default_client
@@ -111,7 +113,32 @@ class SettingsDialog(QDialog):
         self.threads_box = QSpinBox(minimum=0, maximum=64, value=self.settings.threads)
         form.addRow(tr("model"), self.model_box)
         form.addRow(tr("threads"), self.threads_box)
+        self.gpu_box = QComboBox()
+        for kind in gpu.KINDS:
+            self.gpu_box.addItem(tr(f"gpu_{kind}_item"), kind)
+        self.gpu_box.setCurrentIndex(max(self.gpu_box.findData(gpu.chosen(self.settings)), 0))
+        self.gpu_hint = QLabel()
+        self.gpu_hint.setWordWrap(True)
+        self.gpu_hint.setObjectName("hint")
+        self.gpu_box.currentIndexChanged.connect(self._gpu_changed)
+        form.addRow(tr("gpu"), self.gpu_box)
+        form.addRow(self.gpu_hint)
+        self._gpu_changed()
         return w
+
+    def _gpu_changed(self) -> None:
+        kind = self.gpu_box.currentData()
+        if not gpu.supported():
+            self.gpu_box.setCurrentIndex(0)
+            self.gpu_box.setEnabled(False)
+            self.gpu_hint.setText(tr("gpu_only_windows"))
+            return
+        lines = [tr("gpu_hint")]
+        if kind != "cpu" and gpu.installed(kind):
+            lines.append(tr("gpu_installed"))
+        if kind == "amd" and gpu.active() != "amd" and "ctranslate2" in sys.modules:
+            lines.append(tr("gpu_restart"))
+        self.gpu_hint.setText("\n".join(lines))
 
     def _openlp_tab(self) -> QWidget:
         w = QWidget()
@@ -245,6 +272,7 @@ class SettingsDialog(QDialog):
         s.channel = self.channel_box.currentData() or 0
         s.model = self.model_box.currentData()
         s.threads = self.threads_box.value()
+        s.gpu = self.gpu_box.currentData() or "cpu"
         s.openlp_host = self.host_edit.text().strip() or "127.0.0.1"
         s.openlp_port = self.port_box.value()
         s.openlp_user = self.user_edit.text().strip()

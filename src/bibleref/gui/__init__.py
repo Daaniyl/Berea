@@ -51,6 +51,13 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
     _log_to_file()
     _portable_models()
+    from .. import gpu
+    if gpu.PROBE_ARG in argv:                    # test run of a graphics card package (see gpu.py)
+        rest = argv[argv.index(gpu.PROBE_ARG) + 1:]
+        code = gpu.probe_main(rest[0] if rest else "", rest[1] if len(rest) > 1 else None)
+        if getattr(sys, "frozen", False):
+            _hard_exit(code)
+        return code
     if "--selbsttest" in argv:
         from .selftest import run
         i = argv.index("--selbsttest")

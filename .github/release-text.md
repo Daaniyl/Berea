@@ -13,6 +13,11 @@ Alles läuft offline auf dem eigenen Rechner.
 | Mac mit Intel-Prozessor | `Berea-…-macos-x64.dmg` |
 | Linux | `Berea-…-linux-x64.tar.gz` |
 
+**Grafikkarte (nur Windows, optional):** Die Dateien `…-grafikkarte-nvidia-…zip` und `…-grafikkarte-amd-…zip` muss
+niemand selbst laden. Berea holt sie automatisch, wenn im Installer oder in den Einstellungen eine Grafikkarte
+gewählt ist. Selbst laden ist nur für Kirchen ohne Internet gedacht, siehe
+[Installation](https://github.com/Daaniyl/Berea/blob/main/docs/de/INSTALLATION.md#grafikkarte-windows-schneller).
+
 Das Programm ist nicht kostenpflichtig signiert. Windows zeigt deshalb eine Warnung („Weitere Informationen“ →
 „Trotzdem ausführen“), am Mac Rechtsklick → „Öffnen“. Beim ersten Start wird das Sprachmodell geladen (ca. 1,6 GB).
 Anleitung: [Installation](https://github.com/Daaniyl/Berea/blob/main/docs/de/INSTALLATION.md) ·
@@ -24,7 +29,8 @@ Anleitung: [Installation](https://github.com/Daaniyl/Berea/blob/main/docs/de/INS
 **Berea – Bible references for OpenLP.** Listens to the sermon, detects the Bible references and shows them in OpenLP,
 fully offline. **Beta** – please start in "Check" mode. Choose the file for your system from the table above. The
 program is not signed: on Windows click "More info" → "Run anyway", on a Mac right-click → "Open". The speech model
-(about 1.6 GB) is downloaded on first start. Guides: [Installation](https://github.com/Daaniyl/Berea/blob/main/docs/en/INSTALLATION.md) ·
+(about 1.6 GB) is downloaded on first start. The `grafikkarte` zip files are optional graphics card add-ons
+(Windows, NVIDIA / AMD) that Berea downloads by itself when a graphics card is chosen. Guides: [Installation](https://github.com/Daaniyl/Berea/blob/main/docs/en/INSTALLATION.md) ·
 [Usage](https://github.com/Daaniyl/Berea/blob/main/docs/en/USAGE.md)
 
 Lizenz / License: GNU GPL v3 or later.

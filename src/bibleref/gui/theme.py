@@ -164,6 +164,7 @@ QLabel#chip {{ background: {c.chip}; border-radius: 13px; padding: 5px 12px; col
 QLabel#section {{ color: {c.muted}; font-size: 8.5pt; font-weight: 700; }}
 QLabel#hint {{ color: {c.muted}; font-size: 9pt; }}
 QLabel#muted {{ color: {c.muted}; }}
+QLabel#version {{ color: {c.muted}; font-size: 8pt; padding: 0 6px 0 10px; }}
 QWidget#pane {{ background: {c.surface}; }}
 QFrame#rightPanel {{ background: {c.surface2}; border-left: 1px solid {c.border}; }}
 QFrame#screen {{ background: {c.screen}; border: 3px solid {c.border}; border-radius: 12px; }}
