@@ -133,11 +133,40 @@ def test_calibration_warns_about_name_matching_two_books():
         assert s.separators.verse == ":"
 
 
-def test_calibration_selects_bible(fake, client):
-    s = calibrate(client, "Elberfelder")
-    assert s.bible == "Elberfelder" and fake.selected == "Elberfelder"
+def test_calibration_never_switches_bible(fake, client):
+    assert calibrate(client, "Luther 2017").bible == "Luther 2017"
+    with pytest.raises(OpenLPError, match="Bitte in OpenLP „Elberfelder“ auswählen"):
+        calibrate(client, "Elberfelder")
+    assert fake.selected == "Luther 2017"                 # OpenLP was not touched
     with pytest.raises(OpenLPError, match="gibt es in OpenLP nicht"):
         calibrate(client, "Schlachter")
+
+
+def test_requests_never_run_in_parallel():
+    # OpenLP 3.1 crashes on parallel searches: the client must send one request at a time,
+    # even from several threads and several client objects.
+    import threading
+    with FakeOpenLP() as f:
+        active, peak, lock = [0], [0], threading.Lock()
+        original = f.text
+
+        def slow_text(query):
+            with lock:
+                active[0] += 1
+                peak[0] = max(peak[0], active[0])
+            time.sleep(0.02)
+            with lock:
+                active[0] -= 1
+            return original(query)
+        f.text = slow_text
+        clients = [OpenLPClient(port=f.port) for _ in range(4)]
+        threads = [threading.Thread(target=lambda c=c: [c.search("Johannes 3:16") for _ in range(5)])
+                   for c in clients]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        assert peak[0] == 1
 
 
 def test_calibration_custom_separators():
@@ -322,3 +351,13 @@ def test_calibration_english_book_names():
     assert s.missing == [] and s.warnings == {}
     assert s.names["John"] == "John" and s.names["1John"] == "1 John" and s.names["Jude"] == "Jude"
     assert s.query(Reference("Song", 2, ((4, 4),))) == "Song of Solomon 2:4"
+
+
+def test_stop_hands_back_waiting_detections(setup, client):
+    # Reconnect: a detection that reached the old presenter too late is handed over, not lost.
+    p = Presenter(client, setup)
+    p.start()
+    p.stop()
+    p._jobs.put((p.process, (det("Johannes 3, 16"),)))
+    left = p.stop()
+    assert [d.reference.display() for d in left] == ["Joh 3,16"]

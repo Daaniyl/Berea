@@ -43,3 +43,40 @@ does, e.g. emit `[item_id, True]` and let `add_to_service_remote` call `create_i
 
 **Environment of our test:** Linux, Python 3.12, PySide6 6.12, `QT_QPA_PLATFORM=offscreen`.
 (Behaviour on Windows/macOS with a real display not yet confirmed.)
+
+---
+
+# Zweiter Bericht: gleichzeitige Bibelsuchen
+
+> Gefunden beim Test in einer Gemeinde (Windows, OpenLP 3.1). Hier mit OpenLP 3.1.8 (PyQt5) unter Linux
+> nachgestellt. Berea schickt seit Version 0.9.2 nur noch eine Anfrage auf einmal, der Fehler in OpenLP besteht aber weiter.
+
+**Title:** API v2: concurrent `GET /api/v2/plugins/bibles/search` requests crash OpenLP 3.1.x
+
+**Version:** 3.1.8 (PyQt5). Current `master` (PySide6) did not crash in the same test.
+
+**Steps to reproduce**
+
+1. Start OpenLP 3.1.8 with a bible and the remote API enabled.
+2. Send `GET /api/v2/plugins/bibles/search?text=...` from three clients at the same time (e.g. three threads,
+   each searching chapter 1 of every book).
+
+**Result:** OpenLP shows an exception and then aborts:
+
+```
+File ".../openlp/plugins/bibles/lib/mediaitem.py", line 1090, in search
+    verse_text = ' '.join([verse.text for verse in search_results])
+AttributeError: 'NoneType' object has no attribute 'text'
+Aborted
+```
+
+**Cause (as far as we can tell):** `search()` in `openlp/core/api/versions/v2/plugins.py` runs the media item's
+`search` slot with `DirectConnection`, i.e. in the web server's worker thread. Several worker threads then use
+the same bible database session at once; the query returns `None` entries, and the exception raised in a PyQt5
+slot ends the program (PyQt5 calls `qFatal` for unhandled exceptions in slots).
+
+**Suggested fix:** run plugin searches in the GUI thread (`BlockingQueuedConnection`) or serialise them with a lock.
+
+**Related:** `POST /api/v2/plugins/bibles/search-options` (choose the primary bible) calls
+`populate_bible_combo_boxes` in the web server thread. PyQt5 then warns
+`QObject::connect: Cannot queue arguments of type 'QList<QPersistentModelIndex>'`.

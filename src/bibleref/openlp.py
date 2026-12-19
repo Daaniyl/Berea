@@ -12,11 +12,18 @@ against OpenLP 3.1 in phase 0, see docs/PHASE0-ERGEBNISSE.md):
 * Separators can be changed in OpenLP's settings; :func:`calibrate` finds them.
 * ``bibles/add`` crashes OpenLP up to at least 3.1.x (it builds Qt widgets in the
   web server thread), so adding to the service is experimental.
+* OpenLP 3.1.x (PyQt5) aborts when two ``search`` requests run at the same time (its
+  database session is shared by the web server threads; the resulting exception in a Qt
+  slot ends the program). So this module sends **one request at a time**, process-wide.
+* Choosing the bible over the API (``search-options``) rebuilds OpenLP's combo boxes in the
+  web server thread (Qt warns about it, risky on Windows). So we never switch the bible;
+  the operator selects it in OpenLP.
 """
 
 from __future__ import annotations
 
 import json
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -67,6 +74,11 @@ class Separators:
 # --------------------------------------------------------------------------- client
 
 
+# One request at a time for the whole program (settings dialog, connection watchdog and the
+# presenter run in different threads): parallel searches crash OpenLP 3.1.
+_REQUEST_LOCK = threading.RLock()
+
+
 class OpenLPClient:
     """Minimal client for the parts of the API this application needs."""
 
@@ -85,6 +97,10 @@ class OpenLPClient:
     # -- low level
 
     def _request(self, path: str, data=None, _retry=True):
+        with _REQUEST_LOCK:
+            return self._request_locked(path, data, _retry)
+
+    def _request_locked(self, path: str, data=None, _retry=True):
         headers = {"Content-Type": "application/json"}
         if self.token:
             headers["Authorization"] = self.token
@@ -142,10 +158,6 @@ class OpenLPClient:
         opt = options[0]
         return list(opt.get("list") or []), opt.get("selected") or ""
 
-    def select_bible(self, name: str) -> None:
-        status, _ = self._request("/plugins/bibles/search-options", {"option": "primary bible", "value": name})
-        if status not in (200, 204):
-            raise OpenLPError(f"Bibel „{name}“ konnte nicht ausgewählt werden.")
 
     def search(self, text: str) -> str | None:
         """Verse text for an OpenLP reference, or None if OpenLP finds nothing."""
@@ -269,7 +281,8 @@ def _find_separators(client: OpenLPClient, name: str, chapter_text: str) -> Sepa
 
 def calibrate(client: OpenLPClient, bible: str | None = None,
               progress: Callable[[int, int], None] | None = None) -> BibleSetup:
-    """Select ``bible`` (or keep OpenLP's choice) and learn its book names and separators.
+    """Learn the book names and separators of the bible selected in OpenLP. ``bible``, if given,
+    must be the selected one (it is not switched, see the module notes).
     Takes a few seconds (about 70–150 small requests)."""
     available, selected = client.bibles()
     if not available:
@@ -277,8 +290,8 @@ def calibrate(client: OpenLPClient, bible: str | None = None,
     if bible and bible != selected:
         if bible not in available:
             raise OpenLPError(f"Bibel „{bible}“ gibt es in OpenLP nicht. Vorhanden: {', '.join(available)}")
-        client.select_bible(bible)
-        selected = bible
+        raise OpenLPError(f"In OpenLP ist die Bibel „{selected}“ gewählt. Bitte in OpenLP „{bible}“ auswählen "
+                          "(Berea stellt die Bibel nicht selbst um, weil OpenLP dabei abstürzen kann).")
     names, texts, warnings = _find_names(client, progress)
     if not names:
         raise OpenLPError(f"In der Bibel „{selected}“ wurde kein einziges Buch gefunden.")

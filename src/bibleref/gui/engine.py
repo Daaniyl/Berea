@@ -197,7 +197,7 @@ class Engine(QObject):
         try:
             client = self.client_factory(s)
             client.connect()
-            setup = calibrate(client, s.bible or None)
+            setup = calibrate(client)
         except OpenLPError as e:
             if old and str(e).startswith(LOST_PREFIX):   # OpenLP is gone: carry on without it
                 self.presenter = None
@@ -215,7 +215,8 @@ class Engine(QObject):
         presenter.start()
         self.setup, self.presenter = setup, presenter
         if old:
-            old.stop()
+            for d in old.stop():          # detections that arrived during the reconnect
+                presenter.submit(d)
         if self._offline_warned:
             self._safe(self.warning)(tr("st_openlp_back"))
         self._offline_warned = False
