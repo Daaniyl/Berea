@@ -82,6 +82,8 @@ Berea rechnet normalerweise auf dem **Prozessor**. Das läuft auf jedem PC; eine
   das passende Paket vor. Wenn unsicher: **Prozessor**.
 - **Später oder portabel:** *Einstellungen → Spracherkennung → Rechnen auf*.
 
+![Einstellungen: Rechnen auf](../bilder/einstellungen-sprache.png)
+
 Das Paket wird beim nächsten Klick auf **Start** einmalig geladen (Fortschritt unten in der Statuszeile) und
 liegt dann im Datenordner (portabel: `daten/grafikkarte`). Unten rechts steht danach, womit Berea rechnet:
 **„Rechnet auf: Grafikkarte (NVIDIA)“** oder **„Rechnet auf: Prozessor“**. Klappt die Grafikkarte nicht, rechnet

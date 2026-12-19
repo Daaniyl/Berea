@@ -78,6 +78,8 @@ Berea normally computes on the **processor**. That works on every PC; a Bible re
   for NVIDIA. If unsure: **Processor**.
 - **Later or portable:** *Settings → Speech recognition → Compute on*.
 
+![Settings: compute on](../bilder/settings-speech.png)
+
 The package is downloaded once at the next click on **Start** (progress in the status bar) and kept in the data
 folder (portable: `daten/grafikkarte`). The bottom right then shows what Berea computes on:
 **"Computing on: graphics card (NVIDIA)"** or **"Computing on: processor"**. If the graphics card does not work,
