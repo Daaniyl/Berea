@@ -14,6 +14,7 @@ from typing import Callable
 
 from PySide6.QtCore import QObject, Signal
 
+from .. import gpu
 from ..config import Settings, model_dir
 from ..detector import Detection, Detector
 from ..openlp import LOST_PREFIX, BibleSetup, OpenLPClient, OpenLPError, calibrate
@@ -45,7 +46,8 @@ def default_transcriber(settings: Settings):
     from ..speech import PROMPT_DE, WhisperTranscriber
 
     md = model_dir()
-    return WhisperTranscriber(settings.model, settings.language, threads=settings.threads,
+    device = "cpu" if gpu.chosen(settings) == "cpu" else "auto"
+    return WhisperTranscriber(settings.model, settings.language, device=device, threads=settings.threads,
                               model_dir=str(md) if md else None,
                               prompt=PROMPT_DE if settings.language == "de" else None)
 
@@ -65,6 +67,7 @@ class Engine(QObject):
     running_changed = Signal(bool)
     error = Signal(str)               # could not start – show a dialog
     delay = Signal(float)
+    device = Signal(str, str)         # what the speech recognition runs on (gpu.label), why not on the card
 
     def __init__(self, source_factory: Callable = default_source,
                  transcriber_factory: Callable = default_transcriber,
@@ -268,8 +271,11 @@ class Engine(QObject):
         try:
             if self.presenter is None:
                 self._connect(only_if_missing=True)
-            key = (s.model, s.language, s.threads)
+            kind = gpu.chosen(s)
+            key = (s.model, s.language, s.threads, kind)
             if self._transcriber is None or self._transcriber_key != key:
+                if not self._prepare_gpu(kind):
+                    return self._fail(None)
                 self.status.emit(tr("st_loading_model", model=s.model, size=MODEL_SIZES.get(s.model, "?")))
                 try:
                     self._transcriber = self.transcriber_factory(s)
@@ -278,6 +284,7 @@ class Engine(QObject):
                 except Exception as e:  # noqa: BLE001 – download or model errors
                     return self._fail(tr("err_model", err=e))
                 self._transcriber_key = key
+                self._report_device(kind)
             if not self.running:
                 return self._fail(None)
             try:
@@ -289,6 +296,45 @@ class Engine(QObject):
             self._start_pipeline(source)
         except Exception as e:  # noqa: BLE001
             self._fail(str(e))
+
+    def _prepare_gpu(self, kind: str) -> bool:
+        """Download the graphics card package if needed and switch it on. False = cancelled by Stop."""
+        self._gpu_note = ""
+        if kind == "cpu" or not self.gpu_supported():
+            return True
+        if not self.gpu_installed(kind):
+            name = tr(f"gpu_{kind}")
+
+            def progress(done: int, total: int) -> bool:
+                pct = f"{done * 100 // total} %" if total else f"{done // 1_000_000} MB"
+                self._safe(self.status)(tr("st_gpu_download", name=name, pct=pct, size=gpu.SIZES[kind]))
+                return self.running
+
+            try:
+                self.gpu_download(kind, progress)
+            except gpu.Cancelled:
+                return False
+            except Exception as e:  # noqa: BLE001 – offline, release not published, disk full …
+                self._gpu_note = tr("gpu_download_failed", err=e)
+                return self.running
+        note = self.gpu_activate(kind)
+        self._gpu_note = tr(note) if note else ""
+        return self.running
+
+    # replaceable in tests
+    gpu_supported = staticmethod(gpu.supported)
+    gpu_installed = staticmethod(gpu.installed)
+    gpu_download = staticmethod(gpu.download)
+    gpu_activate = staticmethod(gpu.activate)
+
+    def _report_device(self, kind: str) -> None:
+        t = self._transcriber
+        used = gpu.label(kind, getattr(t, "device", "cpu"))
+        why = getattr(self, "_gpu_note", "") or ""
+        if used == "cpu" and kind != "cpu":
+            why = why or getattr(t, "gpu_error", None) or tr("gpu_not_found")
+            self._safe(self.warning)(tr("gpu_unusable", why=why))
+        self._safe(self.device)(used, why if used == "cpu" and kind != "cpu" else "")
 
     def _start_pipeline(self, source) -> None:
         from ..pipeline import Callbacks, Pipeline

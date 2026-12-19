@@ -30,6 +30,7 @@ class Settings:
     model: str = "large-v3-turbo"
     language: str = "de"
     threads: int = 0
+    gpu: str = ""                      # cpu | nvidia | amd; "" = as chosen in the installer (else cpu)
     # OpenLP
     openlp_host: str = "127.0.0.1"
     openlp_port: int = 4316

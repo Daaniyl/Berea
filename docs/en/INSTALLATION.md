@@ -61,6 +61,32 @@ model, about 0.5 GB for `small`. This happens only once. After that, everything 
 **Church without internet:** start the portable version once at home and click **Start** until the model
 has loaded. Then copy the whole folder, including `daten`, to the church computer.
 
+## Graphics card (Windows, faster)
+
+Berea normally computes on the **processor**. That works on every PC; a Bible reference appears about
+5–8 seconds after it is said. With a **graphics card** it is about 1–2 seconds.
+
+| Graphics card | What is needed |
+|---|---|
+| **NVIDIA** (GeForce GTX 900 and newer, RTX) | Current NVIDIA driver. Berea downloads an add-on package (about 1.2 GB) |
+| **AMD Radeon RX 6000/7000** (*experimental*) | Current AMD driver (Adrenalin). Berea downloads an add-on package (about 1 GB) |
+| Intel, older AMD cards, Mac, Linux | Not possible, Berea computes on the processor |
+
+**How:**
+
+- **Installer:** choose on the **"Graphics card"** page. The installer detects the card and suggests the package
+  for NVIDIA. If unsure: **Processor**.
+- **Later or portable:** *Settings → Speech recognition → Compute on*.
+
+The package is downloaded once at the next click on **Start** (progress in the status bar) and kept in the data
+folder (portable: `daten/grafikkarte`). The bottom right then shows what Berea computes on:
+**"Computing on: graphics card (NVIDIA)"** or **"Computing on: processor"**. If the graphics card does not work,
+Berea carries on with the processor and shows the reason in the status bar (hover over the display).
+
+**Church without internet:** download the package at home with the portable version (choose the graphics card,
+click **Start** once), then copy the whole folder. Or unpack `Berea-…-grafikkarte-nvidia-windows-x64.zip` from the
+release into `daten/grafikkarte/nvidia` yourself (`amd` for AMD).
+
 ## Next steps
 
 [OpenLP setup](OPENLP.md) · [Usage](USAGE.md) · [Audio & X32](AUDIO.md)

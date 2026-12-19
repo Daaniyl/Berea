@@ -12,6 +12,10 @@ on:
         description: "Release-Entwurf anlegen für Version (z. B. v0.9.0), leer = nur Pakete"
         required: false
         default: ""
+      grafikkarte:
+        description: "Grafikkarten-Pakete (NVIDIA/AMD) auch ohne Release bauen"
+        type: boolean
+        default: false
   push:
     branches: ["**"]
     tags: ["v*"]
@@ -44,6 +48,16 @@ jobs:
         run: python -m pip install -e ".[live,gui]" pyinstaller pillow
       - name: Bauen und Selbsttest (mit kleinem Sprachmodell)
         run: python packaging/build.py --pruefen --modell tiny
+      - name: Grafikkarten-Pakete (Windows, nur für Releases)
+        id: gpu
+        if: runner.os == 'Windows' && (inputs.release != '' || inputs.grafikkarte || startsWith(github.ref, 'refs/tags/v'))
+        run: |
+          python -m pip install pefile
+          python packaging/grafikkarte.py nvidia
+          python packaging/grafikkarte.py amd
+      - name: Grafikkarten-Pakete prüfen
+        if: steps.gpu.outcome == 'success'
+        run: python packaging/grafikkarte.py nvidia amd --pruefen
       - name: Windows-Installer (Inno Setup)
         if: runner.os == 'Windows'
         shell: pwsh

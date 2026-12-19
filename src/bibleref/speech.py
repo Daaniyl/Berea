@@ -194,6 +194,10 @@ PROMPT_DE = ("Predigt im Gottesdienst. Wir lesen Johannes 3, Vers 16. Römer 8, 
              "Erster Korintherbrief, Kapitel 13. Psalm 23. Philipper, Kolosser, Hebräer, Offenbarung.")
 
 
+# On the graphics card: half precision is fastest; older cards (GTX 10xx) and some AMD cards lack it.
+GPU_COMPUTE_TYPES = ("float16", "int8_float32", "float32")
+
+
 @dataclass
 class Transcript:
     text: str
@@ -203,10 +207,9 @@ class Transcript:
 
 
 class WhisperTranscriber:
-    """faster-whisper. ``device="auto"`` uses an NVIDIA graphics card only if it really works:
-    the packages do not contain NVIDIA's CUDA libraries (cuBLAS, cuDNN), so on a PC with an
-    NVIDIA card the model would load but fail at the first sentence ("cublas64_12.dll not found").
-    A short test run decides; on any error Berea computes on the processor."""
+    """faster-whisper. ``device="auto"`` uses the graphics card only if it really works: without the
+    graphics card package (see gpu.py) the model would load but fail at the first sentence
+    ("cublas64_12.dll not found"). A short test run decides; on any error Berea computes on the processor."""
 
     def __init__(self, model: str = "large-v3-turbo", language: str = "de", device: str = "auto",
                  compute_type: str = "int8", threads: int = 0, model_dir: str | None = None,
@@ -216,22 +219,28 @@ class WhisperTranscriber:
         self.device = "cpu"
         self.gpu_error: str | None = None          # why the graphics card is not used (for the log)
         if device in ("auto", "cuda") and _cuda_devices() > 0:
-            try:
-                self.model = self._load("cuda")
-                self._warm_up()
-                self.device = "cuda"
-            except Exception as e:  # noqa: BLE001 – missing CUDA DLLs, driver too old, out of memory …
-                self.gpu_error = f"{type(e).__name__}: {e}"
+            for compute in GPU_COMPUTE_TYPES:
+                try:
+                    self.model = self._load("cuda", compute)
+                    self._warm_up()
+                    self.device = "cuda"
+                    break
+                except ValueError as e:     # this card cannot compute in that precision: try the next one
+                    self.gpu_error = f"{type(e).__name__}: {e}"
+                except Exception as e:  # noqa: BLE001 – missing CUDA DLLs, driver too old, out of memory …
+                    self.gpu_error = f"{type(e).__name__}: {e}"
+                    break
+            if self.device != "cuda":
                 log.warning("Grafikkarte nicht nutzbar, rechne auf dem Prozessor: %s", self.gpu_error)
         if self.device == "cpu":
             self.model = self._load("cpu")
         self._previous = ""
 
-    def _load(self, device: str):
+    def _load(self, device: str, compute_type: str | None = None):
         from faster_whisper import WhisperModel
         a = self._args
-        return WhisperModel(a["model"], device=device, compute_type=a["compute_type"], cpu_threads=a["threads"],
-                            download_root=a["model_dir"])
+        return WhisperModel(a["model"], device=device, compute_type=compute_type or a["compute_type"],
+                            cpu_threads=a["threads"], download_root=a["model_dir"])
 
     def _warm_up(self) -> None:
         import numpy as np

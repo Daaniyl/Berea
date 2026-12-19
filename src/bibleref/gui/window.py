@@ -305,11 +305,22 @@ class MainWindow(QMainWindow):
         self.reconnect_btn = QPushButton(tr("reconnect"))
         self.reconnect_btn.setFlat(True)
         self.reconnect_btn.clicked.connect(self.engine.reconnect)
+        self.device_label = QLabel("")             # filled once the speech model is loaded
+        self.device_label.setToolTip(tr("dev_tip"))
+        self.version_label = QLabel(f"v{VERSION}")
+        self.version_label.setObjectName("version")
+        self.version_label.setToolTip(tr("version_tip", version=VERSION))
         bar.addWidget(self.status_label, 1)
         bar.addPermanentWidget(self.delay_label)
+        bar.addPermanentWidget(self.device_label)
         bar.addPermanentWidget(self.openlp_label)
         bar.addPermanentWidget(self.reconnect_btn)
+        bar.addPermanentWidget(self.version_label)
         self.setStatusBar(bar)
+
+    def show_device(self, used: str, why: str) -> None:
+        self.device_label.setText(tr(f"dev_{used}"))
+        self.device_label.setToolTip(f"{tr('dev_tip')}\n{why}" if why else tr("dev_tip"))
 
     def _fill_modes(self) -> None:
         self.mode_box.blockSignals(True)
@@ -328,6 +339,7 @@ class MainWindow(QMainWindow):
         e.transcript.connect(self.add_transcript)
         e.suggestion.connect(self.update_suggestion)
         e.warning.connect(self.show_warning)
+        e.device.connect(self.show_device)
         e.status.connect(self.status_label.setText)
         e.openlp_state.connect(self.set_openlp_state)
         e.running_changed.connect(self.set_running)

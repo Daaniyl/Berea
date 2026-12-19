@@ -438,3 +438,60 @@ def test_settings_dialog_online_bible(app):
         r = dlg.result_settings()
         assert r.online_bible and r.online_names == "de"
         dlg.deleteLater()
+
+
+def test_device_and_version_in_status_bar(app):
+    from bibleref import __version__, gpu
+    with FakeOpenLP() as fake:
+        win = make_window(app, fake, mode="pruefen", sentences=["Guten Morgen."])
+        win.settings.gpu = "nvidia"
+        e = win.engine
+        calls = []
+        e.gpu_supported = lambda: True
+        e.gpu_installed = lambda kind: False
+        e.gpu_download = lambda kind, progress: (calls.append(("download", kind)), progress(50, 100))
+        e.gpu_activate = lambda kind: calls.append(("activate", kind))
+        e.transcriber_factory = lambda s: type("T", (FakeTranscriber,), {"device": "cpu", "gpu_error": "kein Treiber"})([])
+        assert win.version_label.text() == f"v{__version__}" and win.version_label.isVisibleTo(win)
+        win.start_btn.click()
+        assert wait(app, lambda: win.device_label.text() != "")
+        assert calls == [("download", "nvidia"), ("activate", "nvidia")]
+        assert win.device_label.text() == "Rechnet auf: Prozessor" and "kein Treiber" in win.device_label.toolTip()
+        assert "Grafikkarte nicht nutzbar" in win.statusBar().currentMessage()
+        stop(app, win)
+        gpu_used = type("T", (FakeTranscriber,), {"device": "cuda", "gpu_error": None})
+        e.transcriber_factory = lambda s: gpu_used([])
+        e._transcriber = None
+        e.gpu_installed = lambda kind: True
+        e.gpu_activate = lambda kind: None
+        old = gpu._active
+        gpu._active = "nvidia"
+        try:
+            win.start_btn.click()
+            assert wait(app, lambda: win.device_label.text() == "Rechnet auf: Grafikkarte (NVIDIA)")
+        finally:
+            gpu._active = old
+        stop(app, win)
+
+
+def stop(app, win):
+    wait(app, lambda: win.engine.pipeline is not None or not win.engine.running, 5)
+    if win.engine.running:
+        win.start_btn.click()
+    assert wait(app, lambda: not win.engine.running and not (win.engine._starter and win.engine._starter.is_alive()))
+
+
+def test_settings_dialog_gpu_choice(app, monkeypatch):
+    from bibleref import gpu
+    monkeypatch.setattr(gpu, "supported", lambda: True)
+    dlg = SettingsDialog(config.Settings(), devices=[])
+    assert dlg.gpu_box.isEnabled() and dlg.gpu_box.currentData() == "cpu"
+    dlg.gpu_box.setCurrentIndex(dlg.gpu_box.findData("nvidia"))
+    assert "1–2" in dlg.gpu_hint.text()
+    assert dlg.result_settings().gpu == "nvidia"
+    monkeypatch.setattr(gpu, "supported", lambda: False)
+    dlg2 = SettingsDialog(config.Settings(gpu="nvidia"), devices=[])
+    assert not dlg2.gpu_box.isEnabled() and dlg2.result_settings().gpu == "cpu"
+    assert "nur für Windows" in dlg2.gpu_hint.text()
+    dlg.deleteLater()
+    dlg2.deleteLater()

@@ -19,7 +19,7 @@ Programme-Ordner bzw. dem entpackten Ordner starten.
 | **Links** | Liste der erkannten Stellen (neueste oben) und darunter die **Mitschrift**. Erkannte Stellen sind in der Mitschrift golden markiert |
 | **Rechts oben – Jetzt auf der Leinwand** | Was Berea gerade in OpenLP live geschaltet hat, mit grünem Rahmen |
 | **Rechts – Bereit** | Die nächste erkannte Stelle mit Bibeltext (gold gestrichelt). Darunter **Live zeigen (F9)** und **Verwerfen** |
-| **Unten** | Audioeingang, Verzögerung, Bibel in OpenLP, **OpenLP neu verbinden** |
+| **Unten** | Audioeingang, Verzögerung, **Rechnet auf** Prozessor oder Grafikkarte ([Installation](INSTALLATION.md#grafikkarte-windows-schneller)), Bibel in OpenLP, **OpenLP neu verbinden**, Versionsnummer (klein, ganz rechts) |
 
 ## Erste Einrichtung
 
@@ -99,7 +99,9 @@ Dunkelmodus angenehmer. Unter *Einstellungen → Verhalten → Darstellung* läs
 
 ### Unten
 
-- **Statuszeile**: Audioeingang, Verzögerung (Satzende bis Erkennung), Verbindung zu OpenLP.
+- **Statuszeile**: Audioeingang, Verzögerung (Satzende bis Erkennung), womit gerechnet wird (Prozessor oder
+  Grafikkarte, siehe [Installation](INSTALLATION.md#grafikkarte-windows-schneller)), Verbindung zu OpenLP und
+  ganz rechts klein die Versionsnummer.
 
 ### Ohne OpenLP
 

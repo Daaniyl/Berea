@@ -21,7 +21,7 @@ unpacked folder.
 | **Left** | List of detected references (newest first) and below it the **transcript**. Detected references are marked in gold in the transcript |
 | **Right, top – On screen now** | What Berea has put live in OpenLP, with a green frame |
 | **Right – Ready** | The next detected reference with its verse text (dashed gold). Below: **Show live (F9)** and **Dismiss** |
-| **Bottom** | Audio input, delay, bible in OpenLP, **Reconnect OpenLP** |
+| **Bottom** | Audio input, delay, **Computing on** processor or graphics card ([Installation](INSTALLATION.md#graphics-card-windows-faster)), bible in OpenLP, **Reconnect OpenLP**, version number (small, far right) |
 
 ## First setup
 

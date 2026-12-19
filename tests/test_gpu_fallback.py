@@ -59,3 +59,28 @@ def test_no_nvidia_card(monkeypatch):
     monkeypatch.setattr(speech, "_cuda_devices", lambda: 0)
     t = WhisperTranscriber("small")
     assert t.device == "cpu" and loaded == ["cpu"] and t.gpu_error is None
+
+
+def test_card_without_half_precision_tries_next(monkeypatch):
+    tried = []
+
+    class Model:
+        def __init__(self, name, device, compute_type, **kw):
+            tried.append((device, compute_type))
+            if device == "cuda" and compute_type == "float16":
+                raise ValueError("Requested float16 compute type, but the target device does not support it")
+            self.device = device
+
+        def transcribe(self, audio, **kw):
+            return iter([Seg()]), None
+
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=Model))
+    monkeypatch.setattr(speech, "_cuda_devices", lambda: 1)
+    t = WhisperTranscriber("small")
+    assert t.device == "cuda" and tried == [("cuda", "float16"), ("cuda", "int8_float32")]
+
+
+def test_processor_choice_never_touches_the_card(monkeypatch):
+    loaded = fake_whisper(monkeypatch, cuda_fails_at=99)
+    t = WhisperTranscriber("small", device="cpu")
+    assert t.device == "cpu" and loaded == ["cpu"]
