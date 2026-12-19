@@ -80,3 +80,35 @@ slot ends the program (PyQt5 calls `qFatal` for unhandled exceptions in slots).
 **Related:** `POST /api/v2/plugins/bibles/search-options` (choose the primary bible) calls
 `populate_bible_combo_boxes` in the web server thread. PyQt5 then warns
 `QObject::connect: Cannot queue arguments of type 'QList<QPersistentModelIndex>'`.
+
+---
+
+# Dritter Bericht: Online-Bibeln (BibleServer, BibleGateway, Crosswalk)
+
+> Gefunden beim Test in einer Gemeinde (Windows, OpenLP 3.1, Online-Bibel). Mit OpenLP 3.1.8 nachgestellt.
+> Betrifft jedes Programm, das über die API sucht, auch OpenLPs eigene Web-Fernbedienung.
+
+**Title:** API v2: bible search with a web bible crashes OpenLP 3.1.x (`sqlite3.ProgrammingError`, thread)
+
+**Steps to reproduce**
+
+1. Select a web bible (downloaded from BibleServer, BibleGateway or Crosswalk) as primary bible.
+2. Send a few `GET /api/v2/plugins/bibles/search?text=John%201` requests one after another (no parallel requests).
+
+**Result:** the first request may work; a following one, served by another web server thread, crashes OpenLP:
+
+```
+File "openlp/plugins/bibles/lib/importers/http.py", line 768, in get_verse_count
+    return BiblesResourcesDB.get_verse_count(book_id, chapter)
+File "openlp/plugins/bibles/lib/db.py", line 482, in run_sql
+    cursor.execute(query, parameters)
+sqlite3.ProgrammingError: SQLite objects created in a thread can only be used in that same thread.
+Aborted
+```
+
+**Cause:** `BiblesResourcesDB` keeps one module-wide `sqlite3` cursor (`get_cursor()`), created by whichever thread uses
+it first. The API runs searches in the web server's worker threads, so the connection is used from several threads.
+If an API request is the first user, OpenLP's own GUI search then fails the same way.
+
+**Suggested fix:** `sqlite3.connect(..., check_same_thread=False)` with a lock, one connection per thread, or run API
+searches in the GUI thread (`BlockingQueuedConnection`).

@@ -196,6 +196,7 @@ class BibleSetup:
     missing: list[str] = field(default_factory=list)          # books not found in this bible
     warnings: dict[str, str] = field(default_factory=dict)    # OSIS -> note about ambiguous names
     separators: Separators = field(default_factory=Separators)
+    online: bool = False        # online bible: never searched over the API (see online.py)
 
     def query(self, ref: Reference) -> str | None:
         name = self.names.get(ref.book)
@@ -203,12 +204,12 @@ class BibleSetup:
 
     def to_json(self) -> dict:
         return {"bible": self.bible, "names": self.names, "missing": self.missing, "warnings": self.warnings,
-                "separators": self.separators.__dict__}
+                "separators": self.separators.__dict__, "online": self.online}
 
     @classmethod
     def from_json(cls, data: dict) -> "BibleSetup":
         return cls(data["bible"], dict(data["names"]), list(data["missing"]), dict(data["warnings"]),
-                   Separators(**data["separators"]))
+                   Separators(**data["separators"]), bool(data.get("online", False)))
 
 
 def _find_names(client: OpenLPClient, progress) -> tuple[dict, dict, dict]:

@@ -406,3 +406,35 @@ def test_openlp_closed_during_service(app):
         assert wait(app, lambda: fake2.live_calls == ["Johannes 3:16"])
         win.engine.shutdown()
         win.close()
+
+
+def test_online_bible_mode(app):
+    # OpenLP uses an online bible: Berea must never search (OpenLP 3.1 crashes), only go live.
+    with FakeOpenLP() as fake:
+        win = make_window(app, fake, mode="live")
+        win.settings.online_bible = True
+        win.toggle_running()
+        assert wait(app, lambda: not win.engine.running and win.table.rowCount() >= 3)
+        assert fake.searches == []
+        assert fake.live_calls[:2] == ["John 3:16", "Romans 8:28-30"]
+        assert "Online-Bibel" in win.openlp_label.text()
+        assert "OpenLP" in win.screen_verse.text()         # no text: OpenLP shows it
+        win.engine.shutdown()
+        win.close()
+
+
+def test_settings_dialog_online_bible(app):
+    with FakeOpenLP() as fake:
+        s = config.Settings(openlp_port=fake.port)
+        dlg = SettingsDialog(s, devices=[], client_factory=lambda st: OpenLPClient(st.openlp_host, st.openlp_port,
+                                                                                  timeout=1))
+        assert not dlg.names_box.isEnabled()
+        dlg.online_box.setChecked(True)
+        assert dlg.names_box.isEnabled() and dlg.probe_btn.isEnabled()
+        assert dlg.test_connection() and "Online-Bibel-Modus" in dlg.conn_label.text()
+        assert fake.searches == []
+        dlg.names_box.setCurrentIndex(dlg.names_box.findData("de"))
+        assert dlg.probe_online() and fake.live_calls == ["Johannes 3:16"]
+        r = dlg.result_settings()
+        assert r.online_bible and r.online_names == "de"
+        dlg.deleteLater()

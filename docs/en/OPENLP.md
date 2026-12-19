@@ -46,6 +46,25 @@ This takes about a second. Books missing from a bible (e.g. a New Testament only
 
 `--live-test` finally puts John 3:16 live. Note that this shows on the screen.
 
+## Online bibles (BibleServer, BibleGateway, Crosswalk)
+
+If OpenLP downloads the bible from the internet, **OpenLP 3.1 crashes** as soon as another program searches it.
+This is a bug in OpenLP (see the [bug report](../openlp-fehlerbericht.md)). For such bibles Berea has an
+**online bible mode**:
+
+1. *Settings → OpenLP*: tick **"Online bible in OpenLP"**.
+2. Click **"Try: show John 3:16 live"**. If the verse appears in OpenLP, you are done. If not, choose "German" under
+   **Book names** and try again (only needed if OpenLP's *Settings → Bibles* uses book names in the application language).
+
+In this mode Berea never searches in OpenLP. It checks references itself (does the chapter exist, are there that
+many verses?) and only sends them to go live, exactly as if you had typed them in OpenLP. Differences:
+
+- The check is a little generous: a verse just beyond the end of a chapter is still sent; OpenLP then shows nothing new.
+- You see the text in OpenLP, not in Berea.
+- OpenLP needs internet during the service to download new chapters.
+
+With an imported bible you do not need this mode.
+
 ## 3. The three modes
 
 Add `--openlp` to `live` or `datei`:

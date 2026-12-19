@@ -182,6 +182,12 @@ class Presenter:
         sug.query = self.setup.query(d.reference)
         if sug.query is None:
             sug.status, sug.note = MISSING_BOOK, f"Das Buch gibt es in der Bibel „{self.setup.bible}“ nicht."
+        elif self.setup.online:
+            # Online bible: searching it crashes OpenLP 3.1, so check the reference ourselves.
+            from .online import check
+            reason = check(d.reference)
+            if reason:
+                sug.status, sug.note = INVALID, reason
         else:
             text = self.client.search(sug.query)
             if not text:

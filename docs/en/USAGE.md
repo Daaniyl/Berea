@@ -31,7 +31,7 @@ Open **Settings …**:
 |---|---|
 | Audio | Input and channel, e.g. "Line-In, channel 1 (left)" or an X-USB channel. See [Audio & X32](AUDIO.md) |
 | Speech recognition | Model: `large-v3-turbo` (best) or `small` for weaker computers |
-| OpenLP | Address (same computer: `127.0.0.1`), port 4316, user and password if set. Click **Test connection**. The bible is selected in OpenLP; Berea shows which one. See [OpenLP](OPENLP.md) |
+| OpenLP | Address (same computer: `127.0.0.1`), port 4316, user and password if set. Click **Test connection**. The bible is selected in OpenLP; Berea shows which one. **Online bible** (e.g. BibleServer): tick the box, see [Online bibles](OPENLP.md#online-bibles-bibleserver-biblegateway-crosswalk). See [OpenLP](OPENLP.md) |
 | Behaviour | Minimum confidence for automatic mode, lock time, whether songs may be replaced, interface language |
 
 Settings are saved in `%APPDATA%\bibleref\` (Windows), `~/Library/Application Support/bibleref/` (macOS),
