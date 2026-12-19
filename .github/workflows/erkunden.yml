@@ -6,37 +6,32 @@ on:
 jobs:
   win:
     runs-on: windows-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Releases CTranslate2
-        shell: bash
+      - name: cuDNN-Version im normalen Rad
+        shell: pwsh
         run: |
-          gh api "repos/OpenNMT/CTranslate2/releases?per_page=3" --jq '.[] | "== " + .tag_name, (.assets[] | "\(.name) \(.size)")'
-      - name: ROCm-Rad ansehen
+          pip download ctranslate2==4.9.4 --no-deps -d ct2 --only-binary=:all:
+          python -m zipfile -e (Get-ChildItem ct2\*.whl).FullName x
+          (Get-Item x\ctranslate2\cudnn64_9.dll).VersionInfo | Format-List *
+      - name: ROCm-Laufzeit ansehen
         shell: bash
-        run: |
-          gh release download v4.9.4 -R OpenNMT/CTranslate2 -p "rocm-python-wheels-Windows.zip" -D rocm
-          cd rocm && python -m zipfile -l rocm-python-wheels-Windows.zip
-          python -m zipfile -e rocm-python-wheels-Windows.zip x
-          w=$(find x -name "*cp312*win*.whl" | head -1); echo "RAD $w"
-          python -c "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); [print(i.filename, i.file_size) for i in z.infolist()]" "$w"
-          python -m zipfile -e "$w" r
-          cat r/ctranslate2/__init__.py | head -60
-          for f in r/ctranslate2/*.dll r/ctranslate2/*.pyd; do echo "== $f"; strings "$f" | grep -i -E "^[a-z0-9_]+\.dll$" | sort -u | head -30; done
         continue-on-error: true
-      - name: Normales Rad + NVIDIA-Räder
-        shell: bash
         run: |
-          pip download ctranslate2 --no-deps -d ct2 --only-binary=:all:
-          python -c "import zipfile,glob; z=zipfile.ZipFile(glob.glob('ct2/*')[0]); [print(i.filename, i.file_size) for i in z.infolist()]"
-          pip download nvidia-cublas-cu12 "nvidia-cudnn-cu12==9.*" --no-deps -d nv --only-binary=:all: --platform win_amd64
-          ls -la nv
-          python -c "import zipfile,glob
-          for w in glob.glob('nv/*'):
-            for i in zipfile.ZipFile(w).infolist():
-              if i.filename.endswith('.dll'): print(i.filename, i.file_size)"
-          cd ct2 && python -m zipfile -e *.whl x && strings x/ctranslate2/*.dll | grep -i -E "cudnn64|cublas64|cublasLt|amdhip|rocblas|hipblas" | sort -u | head
+          for w in rocm_sdk_core rocm_sdk_libraries_custom; do
+            curl -fL -o $w.whl https://repo.radeon.com/rocm/windows/rocm-rel-7.2/$w-7.2.0.dev0-py3-none-win_amd64.whl
+            ls -la $w.whl
+            python - $w.whl <<'PY'
+          import zipfile, sys, collections
+          z = zipfile.ZipFile(sys.argv[1]); tops = collections.Counter(); dirs = collections.Counter()
+          for i in z.infolist():
+              tops[i.filename.split('/')[0]] += i.file_size
+              dirs['/'.join(i.filename.split('/')[:3])] += i.file_size
+          print(tops)
+          for d, n in dirs.most_common(25): print(f"{n/1e6:9.1f} MB  {d}")
+          for i in z.infolist():
+              if i.filename.endswith('.dll'): print(i.filename, i.file_size)
+          PY
+          done
